@@ -20,8 +20,8 @@
      ------------------------------------------------------------------ */
   var LENGTH = 120;          // snout-to-tail length in px (same on every screen size)
   var FIRST_S = 3;           // seconds after load until the first fish
-  var GAP_MIN_S = 5;         // wait between fish, counted from when one leaves the screen...
-  var GAP_MAX_S = 10;        // ...random between these two
+  var GAP_MIN_S = 8;         // wait between fish, counted from when one leaves the screen...
+  var GAP_MAX_S = 16;        // ...random between these two
   var PASS_S = 5;            // target time for one pass, edge to edge (speed is kept inside the limits below)
   var SPEED_MIN = 140;       // px/s
   var SPEED_MAX = 200;       // px/s
