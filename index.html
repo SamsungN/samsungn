@@ -1,738 +1,698 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sam Nguyen • Mechanical Engineering Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
-<script src="theme.js"></script>
-<style>
-
-  /* Azeret Mono (self-hosted, OFL) */
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-400.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-500.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-600.woff2') format('woff2');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-700.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  /* All colors come from theme.js as CSS variables:
-     --bg --ink --ink-soft --accent --accent-tint --line --surface --hover-tint
-     --flame --flame-vertical --accent-fade --accent-fade-vertical
-     To change a color, edit the PALETTE in theme.js, not this file. */
-  :root {
-    --content-max: 620px;
-    --content-top: 57px;   /* .content's top padding; the hero's mobile height calc uses it too */
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-  }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Bitter', Arial, sans-serif;
-    font-size: 19px;
-    line-height: 1.72;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  h1, .label {
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-  }
-
-  a { color: var(--ink); }
-  a:hover { color: var(--accent); }
-
-  canvas#wave {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    display: block;
-  }
-
-  .content {
-    position: relative;
-    z-index: 1;
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: var(--content-top) 24px 90px 24px;
-  }
-
-  section { margin: 0 0 56px 0; position: relative; }
-
-  /* ---------------------------------------------------------------
-     Hero: name, large rule, intro text, then the trout box (which
-     holds the link row). On every screen size the hero is as tall as the
-     screen, so the trout box is the last thing visible and the next large
-     divider (above "Experience") starts below the fold.
-     --------------------------------------------------------------- */
-  .hero {
-    margin-bottom: 64px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100vh - var(--content-top) - 28px);    /* fallback */
-    min-height: calc(100svh - var(--content-top) - 28px);   /* 28px of breathing room under the box */
-  }
-
-  .hero h1 {
-    font-size: clamp(2.4rem, 9.5vw, 3.3rem);
-    line-height: 1.15;
-    font-weight: 600;
-    margin: 0 0 18px 0;
-  }
-
-  /* The divider under the name: a plain static line, 2px tall with the 1px line in the lower row.
-     The large section dividers below match its width. */
-  .hero-divider {
-    height: 2px;
-    margin: 0 0 22px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .hero-lines { text-align: left; }
-
-  .hero .subhead {
-    text-align: justify;
-    font-family: 'Bitter', Arial, sans-serif;
-    font-size: 20px;
-    color: var(--ink);
-    margin: 0;
-  }
-
-  .hero .about-line {
-    margin: 24px 0 0 0;
-    text-align: center;
-    font-size: 20px;       /* matches .subhead */
-  }
-
-  /* Trout box: link row at the top, the fish swims in the space below it (trout.js adds the canvas) */
-  .trout-stage {
-    position: relative;
-    width: calc(100% + 32px);
-    margin: 2px -16px 0 -16px;
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;        /* phones: soak up the rest of the screen */
-    min-height: 220px;
-  }
-
-  .trout-stage canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .trout-nav {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    padding: 37px 16px 0 16px;   /* clear of the box's glow wall (10px in from the edge) */
-    margin: 0;
-  }
-
-  .top-link {
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-    font-size: clamp(11px, 4.8vw, 25px);   /* four links fit on a 320-360px phone */
-    line-height: 1;
-    font-weight: 600;
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    padding: 6px 0;
-    color: var(--ink-soft);
-  }
-
-  .about {
-    display: inline-block;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    font-style: italic;
-    text-underline-offset: 3px;
-  }
-
-  .about:hover {
-    color: var(--accent);
-  }
-
-  .top-link:hover { color: var(--accent); }
-
-  /* Angling "more" toggle */
-  .hero-extra {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.35s ease;
-  }
-
-  .more-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: none;
-    border: none;
-    padding: 0;
-    margin-top: 12px;
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-    font-size: 15.5px;
-    font-weight: 500;
-    color: var(--accent);
-    cursor: pointer;
-    letter-spacing: 0.02em;
-    opacity: 0.75;
-    transition: opacity 0.25s ease;
-  }
-
-  .more-link::after {
-    content: '▾';
-    font-size: 9px;
-    line-height: 1;
-    transition: transform 0.3s ease;
-  }
-
-  .more-link[aria-expanded="true"]::after {
-    transform: rotate(180deg);
-  }
-
-  .more-link:hover,
-  .more-link:focus-visible {
-    opacity: 1;
-  }
-
-  /* Static group headers ("Experience", "Projects") */
-  .group-title {
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-    font-size: 29px;
-    line-height: 1.65;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    color: var(--ink);
-    margin: 0 0 6px 0;
-  }
-
-  /* LARGE dividers: the accent-to-ink gradient (--flame), at the top of each top-level chunk,
-  overhanging 16px each side. Same 1px line as the grey divider under the name. */
-  .group-title::before,
-  #skills::before,
-  #education::before,
-  #angling::before,
-  #art::before,
-  #contact::before {
-    content: '';
-    display: block;
-    height: 2px;
-    background: var(--flame) left bottom / 100% 1px no-repeat;
-    margin: 0 -16px 24px -16px;
-  }
-
-  /* Section headers */
-  h2 {
-    font-family: 'Bitter', Arial, sans-serif;
-    font-size: 23px;
-    line-height: 1.65;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--ink);
-    margin: 0 0 14px -16px;
-    padding-top: 16px;
-    padding-left: 16px;
-    position: relative;
-    transition: color 0.35s ease;
-  }
-
-  /* Sections with a role underneath: title and role sit closer together */
-  .toggle-section h2 { margin-bottom: 0; }
-
-  /* SMALL-section pop-out line */
-  h2::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: -1px;
-    height: 2px;
-    width: 0;
-    background: var(--flame);
-    transition: width 0.35s ease;
-  }
-
-  .toggle-section {
-    position: relative;
-    margin-left: -16px;
-    margin-right: -16px;
-    padding-left: 16px;
-    padding-right: 16px;
-    border-radius: 10px;
-    background: transparent;
-    transition: background 0.35s ease;
-  }
-
-  /* Hover effects only on devices with real hover */
-  @media (hover: hover) and (pointer: fine) {
-    .toggle-section:hover {
-      background: var(--hover-tint);
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sam Nguyen • Mechanical Engineering Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --content-top: 57px;   /* .content's top padding; the hero's mobile height calc uses it too */
     }
 
-    .toggle-section:hover h2 {
+    h1, .label {
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+    }
+
+    .content {
+      padding: var(--content-top) 24px 90px 24px;
+    }
+
+    /* ---------------------------------------------------------------
+       Hero: name, large rule, intro text, then the trout box (which
+       holds the link row). On every screen size the hero is as tall as the
+       screen, so the trout box is the last thing visible and the next large
+       divider (above "Experience") starts below the fold.
+       --------------------------------------------------------------- */
+    .hero {
+      margin-bottom: 64px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - var(--content-top) - 28px);    /* fallback */
+      min-height: calc(100svh - var(--content-top) - 28px);   /* 28px of breathing room under the box */
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 9.5vw, 3.3rem);
+      line-height: 1.15;
+      font-weight: 600;
+      margin: 0 0 18px 0;
+    }
+
+    .hero-divider {
+      height: 2px;
+      margin: 0 0 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-lines { text-align: left; }
+
+    .hero .subhead {
+      text-align: justify;
+      font-family: 'Bitter', Arial, sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .hero .about-line {
+      margin: 24px 0 0 0;
+      text-align: center;
+      font-size: 20px;       /* matches .subhead */
+    }
+
+    /* Trout box: link row at the top, the fish swims in the space below it (trout.js adds the canvas) */
+    .trout-stage {
+      position: relative;
+      width: calc(100% + 32px);
+      margin: 2px -16px 0 -16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;        /* phones: soak up the rest of the screen */
+      min-height: 220px;
+    }
+
+    .trout-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .trout-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 37px 16px 0 16px;   /* clear of the box's glow wall (10px in from the edge) */
+      margin: 0;
+    }
+
+    .top-link {
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: clamp(11px, 4.8vw, 25px);   /* four links fit on a 320-360px phone */
+      line-height: 1;
+      font-weight: 600;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      padding: 6px 0;
+      color: var(--ink);
+    }
+
+    .about {
+      display: inline-block;
+      color: var(--ink-soft);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      font-style: italic;
+      text-underline-offset: 3px;
+    }
+
+    .about:hover {
       color: var(--accent);
     }
 
-    .toggle-section:hover h2::after {
-      width: calc(100% + 16px);
+    .top-link:hover { color: var(--accent); }
+
+    /* Angling "more" toggle */
+    .hero-extra {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
     }
-  }
 
-  .toggle-section.active h2 {
-    color: var(--accent);
-  }
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-top: 12px;
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      opacity: 0.75;
+      transition: opacity 0.25s ease;
+    }
 
-  .toggle-section.active h2::after {
-    width: calc(100% + 16px);
-  }
+    .more-link::after {
+      content: '▾';
+      font-size: 9px;
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
 
-  /* Left-side vertical rails: JS only adds the two elements inside each section; CSS anchors
-     them to the section's box, so they always match its position and height. */
-  .rail-base,
-  .rail-accent {
-    position: absolute;
-    left: var(--rail-left, 8px);
-    top: var(--rail-top, 0);
-    bottom: 0;
-    width: 2px;
-    pointer-events: none;
-  }
+    .more-link[aria-expanded="true"]::after {
+      transform: rotate(180deg);
+    }
 
-  .rail-base {
-    background: var(--line);
-    transition: background-color 0.15s ease;
-  }
+    .more-link:hover,
+    .more-link:focus-visible {
+      opacity: 1;
+    }
 
-  .rail-base.centered {
-    background: var(--accent);
-  }
+    /* Top-level section headers ("Experience", "Projects", "Skills", "Education", "Angling", "Art", "Contacts") */
+    .group-title {
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: 29px;
+      line-height: 1.65;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      margin: 0 0 6px 0;
+    }
 
-  .rail-accent {
-    background: var(--accent-fade-vertical);
-    transform-origin: top;
-    transform: scaleY(0);
-    transition: transform 0.35s ease, background 0.35s ease;
-  }
+    /* Breathing room between a top-level header and its static content block (so the rail starts cleanly at the content) */
+    .group-title + section:not(.toggle-section) {
+      margin-top: 10px;
+    }
 
-  .rail-accent.show {
-    transform: scaleY(1);
-  }
+    /* Tighter gaps between Experience entries */
+    #collins,
+    #thingz,
+    #fsae,
+    #solidworks-club {
+      margin-bottom: 24px;
+    }
 
-  section { --rail-left: -16px; }
-  .toggle-section { --rail-left: 0; }
-  #skills, #education, #angling, #art, #contact { --rail-top: 26px; }   /* clears the 2px divider + its 24px margin */
+    /* LARGE dividers: the accent-to-ink gradient (--flame), overhanging 16px each side. */
+    .group-title::before {
+      content: '';
+      display: block;
+      height: 2px;
+      background: var(--flame) left bottom / 100% 1px no-repeat;
+      margin: 0 -16px 24px -16px;
+    }
 
-  /* Accordion entries */
-  .entry {
-    border-bottom: 1px solid var(--line);
-  }
+    /* Entry headers (Experience & Projects titles) */
+    h2 {
+      font-family: 'Bitter', Arial, sans-serif;
+      font-size: 23px;
+      line-height: 1.65;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      margin: 0 0 14px -16px;
+      padding-top: 16px;
+      padding-left: 16px;
+      position: relative;
+      transition: color 0.35s ease;
+    }
 
-  .entry:last-child { border-bottom: none; }
+    /* Toggle & project sections: h2 lives inside the header flex row next to the square logo */
+    .toggle-section {
+      position: relative;
+      isolation: isolate;
+      margin-left: -16px;
+      margin-right: -16px;
+      padding-left: 16px;
+      padding-right: 16px;
+      background: transparent;
+    }
 
-  /* line-height is set here on purpose: buttons ignore the page's line-height, and the
-     toggle circle below is aligned to the first row's metrics. */
-  .entry-toggle {
-    width: 100%;
-    background: none;
-    border: none;
-    padding: 10px 0 18px 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    cursor: pointer;
-    text-align: left;
-    color: var(--ink);
-    font-family: 'Bitter', Arial, sans-serif;
-    line-height: 1.35;
-  }
+    .toggle-section h2 {
+      margin: 0 0 3px 0;
+      padding: 0;
+      line-height: 1.25;
+    }
 
-  .entry-main { flex: 1 1 auto; }
+    /* Sharp-corner hover tint: wipes out left-to-right and fades on the right */
+    .toggle-section::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      background: linear-gradient(to right, var(--hover-tint) 80%, transparent);
+      transition: width 0.35s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
 
-  .entry-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 16px;
-  }
+    /* SMALL-section pop-out line: spans full width from left rail across logo and title */
+    .toggle-section::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -1px;
+      height: 2px;
+      width: 0;
+      background: var(--flame);
+      transition: width 0.35s ease;
+      pointer-events: none;
+    }
 
-  .entry-top h3 {
-    font-family: 'Bitter', Arial, sans-serif;
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0;
-    color: var(--ink-soft);
-    transition: color 0.3s ease;
-  }
+    @media (hover: hover) and (pointer: fine) {
+      .toggle-section:hover::before {
+        width: 100%;
+      }
 
-  /* Project roles ("Personal Project"): same look as the paragraph text, grey */
-  :where(#projects) ~ .toggle-section .entry-top h3 {
-    font-size: 16px;
-    font-weight: 400;
-  }
-  :where(#projects) ~ .toggle-section .plus { margin-top: -5.5px; }
+      .toggle-section:hover h2 {
+        color: var(--accent);
+      }
 
-  @media (max-width: 600px) {
-    :where(#projects) ~ .toggle-section .entry-top h3 { font-size: 15.5px; }
-    :where(#projects) ~ .toggle-section .plus { margin-top: -6.5px; }
-  }
+      .toggle-section:hover::after {
+        width: 100%;
+      }
+    }
 
-  .section-centered .entry-top h3 {
-    color: var(--ink);
-  }
+    .toggle-section.active h2 {
+      color: var(--accent);
+    }
 
-  /* Project sections (everything after the "Projects" heading, including future ones):
-     the role stays grey when the section is in the middle of the screen. */
-  :where(#projects) ~ .toggle-section.section-centered .entry-top h3 {
-    color: var(--ink-soft);
-  }
+    .toggle-section.active::after {
+      width: 100%;
+    }
 
-  .entry.open .entry-top h3 {
-    color: var(--ink);
-  }
+    /* Left-side vertical rails: span the exact height of each section's content block */
+    .rail-base,
+    .rail-accent {
+      position: absolute;
+      left: var(--rail-left, 8px);
+      top: var(--rail-top, 0);
+      bottom: 0;
+      width: 2px;
+      pointer-events: none;
+    }
 
-  @media (hover: hover) and (pointer: fine) {
-    .toggle-section:hover .entry-top h3 {
+    .rail-base {
+      background: var(--line);
+      transition: background-color 0.15s ease;
+    }
+
+    .rail-base.centered {
+      background: var(--accent);
+    }
+
+    .rail-accent {
+      background: var(--accent-fade-vertical);
+      transform-origin: top;
+      transform: scaleY(0);
+      transition: transform 0.35s ease, background 0.35s ease;
+    }
+
+    .rail-accent.show {
+      transform: scaleY(1);
+    }
+
+    section { --rail-left: -16px; }
+    .toggle-section { --rail-left: 0; }
+
+    /* Accordion & project entries */
+    .entry {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .entry:last-child { border-bottom: none; }
+
+    /* Full-header clickable row (logo + title/role/date + toggle button) */
+    .entry-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      font-family: 'Bitter', Arial, sans-serif;
+      line-height: 1.35;
+    }
+
+    /* Full-bleed rounded square logo (consistent size across Experience and Projects) */
+    .entry-logo {
+      flex: 0 0 auto;
+      width: var(--logo-size, 76px);
+      height: var(--logo-size, 76px);
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface);
+    }
+
+    canvas.entry-logo {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .entry-logo.invert-night {
+      filter: invert(var(--logo-invert, 0)) brightness(var(--logo-bright, 1));
+    }
+
+    .entry-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .entry-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 16px;
+    }
+
+    .entry-top h3 {
+      font-family: 'Bitter', Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 600;
+      margin: 0;
+      color: var(--ink-soft);
+      transition: color 0.3s ease;
+    }
+
+    /* Project subtitle label: matches .page-meta on project pages (14.5px desktop, 13px mobile) */
+    :where(#projects) ~ .toggle-section .entry-top h3 {
+      font-size: 14.5px;
+      font-weight: 400;
+    }
+
+    .section-centered .entry-top h3 {
       color: var(--ink);
     }
-  }
 
-  .entry-date {
-    font-family: 'Bitter', Arial, sans-serif;
-    font-size: 14.5px;
-    color: var(--ink-soft);
-    white-space: nowrap;
-  }
+    :where(#projects) ~ .toggle-section.section-centered .entry-top h3 {
+      color: var(--ink-soft);
+    }
 
-  .entry-sub {
-    font-family: 'Bitter', Arial, sans-serif;
-    font-size: 15px;
-    color: var(--ink-soft);
-    margin-top: 4px;
-  }
+    .entry.open .entry-top h3 {
+      color: var(--ink);
+    }
 
-  /* Toggle button: grey -> accent when section is centered -> accent on open/hover.
-     The "+" is drawn with two CSS bars (not a text glyph) so it is always dead-center.
-     margin-top lines the circle's center up with the date's center on the first row. */
-  .plus {
-    flex: 0 0 auto;
-    position: relative;
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    font-size: 0;
-    line-height: 0;
-    color: var(--ink-soft);
-    background: transparent;
-    transition: transform 0.3s ease, color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
-    margin-top: -4.5px;
-    padding: 0;
-  }
+    @media (hover: hover) and (pointer: fine) {
+      .toggle-section:hover .entry-top h3 {
+        color: var(--ink);
+      }
+    }
 
-  .plus::before,
-  .plus::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    background: currentColor;
-    border-radius: 1px;
-    transform: translate(-50%, -50%);
-  }
+    .entry-sub {
+      font-family: 'Bitter', Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
 
-  .plus::before { width: 14px; height: 2px; }
-  .plus::after  { width: 2px; height: 14px; }
+    /* Toggle button (28px circle, vertically centered with header block) */
+    .plus {
+      flex: 0 0 auto;
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      font-size: 0;
+      line-height: 0;
+      color: var(--ink-soft);
+      background: transparent;
+      transition: transform 0.3s ease, color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      padding: 0;
+    }
 
-  .entry.open .plus { transform: rotate(45deg); }
+    .plus::before,
+    .plus::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background: currentColor;
+      border-radius: 1px;
+      transform: translate(-50%, -50%);
+    }
 
-  .section-centered .plus {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: var(--accent-tint);
-  }
+    .plus::before { width: 12px; height: 2px; }
+    .plus::after  { width: 2px; height: 12px; }
 
-  .entry.open .plus {
-    background: var(--accent-tint);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+    .entry.open .plus { transform: rotate(45deg); }
 
-  @media (hover: hover) and (pointer: fine) {
-    .entry-toggle:hover .plus {
+    .section-centered .plus {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-tint);
+    }
+
+    .entry.open .plus {
       background: var(--accent-tint);
       border-color: var(--accent);
       color: var(--accent);
     }
-  }
 
-  /* Link-style project section (Fishing Pole Holder): the whole section is one link to its own page.
-     The arrow replaces the + toggle, has no circle, and lines up with the h2 title row. */
-  .section-link {
-    display: block;
-    position: relative;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .section-link:hover { color: inherit; }
-
-  .section-link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 6px;
-  }
-
-  .section-link .entry { border-bottom: none; }   /* the arrow follows .entry, so :last-child no longer hides its border */
-
-  .entry-row {
-    padding: 10px 0 18px 0;
-    line-height: 1.35;   /* same metrics the toggle button used */
-  }
-
-  .go-arrow {
-    position: absolute;
-    right: 8px;   /* centers the 22px arrow in the same 34px-wide column the + circles use ((34 - 22) / 2) */
-    top: calc(16px + (1.65 * 23px - 22px) / 2);   /* h2: 16px top padding, then centered in its 23px * 1.65 line */
-    color: var(--ink-soft);
-    transition: transform 0.3s ease, color 0.3s ease;
-  }
-
-  .section-centered .go-arrow {
-    color: var(--accent);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .section-link:hover .go-arrow {
-      color: var(--accent);
-      transform: translateX(4px);
+    @media (hover: hover) and (pointer: fine) {
+      .entry-toggle:hover .plus {
+        background: var(--accent-tint);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
     }
-  }
 
-  .entry-detail {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.35s ease;
-  }
+    /* Link-style project section */
+    .section-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      color: inherit;
+      text-decoration: none;
+    }
 
-  .entry-detail p {
-    margin: 0 0 14px 0;
-    color: var(--ink);
-    font-size: 17px;
-    line-height: 1.7;
-  }
+    .section-link:hover { color: inherit; }
 
-  .entry-detail p:last-child { margin-bottom: 20px; }
+    .section-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
 
-  /* Education */
-  #education p { margin: 0; color: var(--ink-soft); }
-  #education .edu-title {
-    color: var(--ink);
-    font-weight: 600;
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-    font-size: 16.5px;
-  }
+    .go-arrow {
+      flex: 0 0 auto;
+      margin-right: 3px;   /* centers the 22px arrow in the same 28px-wide column the + circles use ((28 - 22) / 2) */
+      color: var(--ink-soft);
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
 
-  /* Skills */
-  .skills-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+    .section-centered .go-arrow {
+      color: var(--accent);
+    }
 
-  .skill-pill {
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-    font-size: 14.5px;
-    line-height: 1.65;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 6px 14px;
-    color: var(--ink-soft);
-  }
+    @media (hover: hover) and (pointer: fine) {
+      .section-link:hover .go-arrow {
+        color: var(--accent);
+        transform: translateX(4px);
+      }
+    }
 
-  /* Angling */
-  .placeholder-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 18px;
-  }
+    /* Expanded accordion paragraphs: full width beneath header, aligned with left rail */
+    .entry-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
 
-  .photo-thumb {
-    aspect-ratio: 1;
-    width: 100%;
-    display: block;
-    margin: 0;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    overflow: hidden;
-    background: none;
-    cursor: pointer;
-    transition: border-color 0.25s ease;
-  }
+    .entry-detail p {
+      margin: 0 0 14px 0;
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.7;
+    }
 
-  .photo-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
+    .entry-detail p:first-child { margin-top: 2px; }
+    .entry-detail p:last-child { margin-bottom: 20px; }
 
-  .photo-thumb:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+    /* Education (compact, 4 stacked lines) */
+    #education p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15.5px;
+      line-height: 1.55;
+    }
 
-  @media (hover: hover) and (pointer: fine) {
-    .photo-thumb:hover {
+    #education .edu-title {
+      color: var(--ink);
+      font-weight: 600;
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: 15px;
+    }
+
+    /* Skills */
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skill-pill {
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: 14.5px;
+      line-height: 1.65;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: var(--ink-soft);
+    }
+
+    /* Angling */
+    .placeholder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .photo-thumb {
+      aspect-ratio: 1;
+      width: 100%;
+      display: block;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      overflow: hidden;
+      background: none;
+      cursor: pointer;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #angling p,
+    #art p {
+      color: var(--ink-soft);
+      margin: 0 0 12px 0;
+    }
+
+    #art p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Contact */
+    #contact p {
+      color: var(--ink-soft);
+      margin: 0 0 22px 0;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-links a {
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: 16.5px;
+      line-height: 1.65;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 3px;
+      width: fit-content;
+    }
+
+    .contact-links a:hover {
       border-color: var(--accent);
     }
-  }
 
-  /* Fullscreen lightbox: the backdrop is the page background at 92% opacity */
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgba(10, 10, 10, 0.88); /* always dark */
-    opacity: 0;
-    visibility: hidden;
-    cursor: zoom-out;
-    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
-  }
+    @media (min-width: 700px) {
+      body { font-size: 20px; }
+      .content { padding-bottom: 110px; }
+      .placeholder-grid { grid-template-columns: repeat(3, 1fr); }
+    }
 
-  .lightbox.show {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.25s ease, visibility 0s linear 0s;
-  }
+    @media (max-width: 600px) {
+      :root { --content-top: 36px; }
+      .content { padding: var(--content-top) 24px 90px 24px; }
+      .hero h1 { margin-bottom: 14px; }
+      .hero-divider { margin-bottom: 18px; }
+      .hero .subhead { font-size: 15px; }
+      .hero .about-line { font-size: 15px; margin-top: 24px; }
+      .trout-stage { margin-top: 0px; }
+      .more-link { font-size: 14px; }
+      .group-title { font-size: 25px; }
+      h2 { font-size: 20px; }
 
-  .lightbox img {
-    max-width: 100%;
-    max-height: 100%;
-    border-radius: 6px;
-  }
+      /* Compact mobile header rows so logo + text + toggle breathe cleanly */
+      .entry-toggle,
+      .section-link {
+        gap: 12px;
+        padding: 14px 0;
+      }
 
-  #angling p,
-  #art p {
-    color: var(--ink-soft);
-    margin: 0 0 12px 0;
-  }
+      .entry-logo {
+        --logo-size: 58px;
+        border-radius: 8px;
+      }
 
-  /* Contact */
-  #contact p {
-    color: var(--ink-soft);
-    margin: 0 0 22px 0;
-  }
+      .toggle-section h2 {
+        font-size: 18.5px;
+        line-height: 1.22;
+        margin-bottom: 2px;
+      }
 
-  .contact-links {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+      .entry-top h3 {
+        font-size: 14.5px;
+        line-height: 1.25;
+      }
 
-  .contact-links a {
-    font-family: 'Azeret Mono', 'Courier New', monospace;
-    font-size: 16.5px;
-    line-height: 1.65;
-    text-decoration: none;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 3px;
-    width: fit-content;
-  }
+      :where(#projects) ~ .toggle-section .entry-top h3 {
+        font-size: 13px;
+        line-height: 1.3;
+      }
 
-  .contact-links a:hover {
-    border-color: var(--accent);
-  }
+      .entry-sub {
+        font-size: 12.5px;
+        line-height: 1.3;
+        margin-top: 2px;
+      }
 
-  footer {
-    font-size: 13.5px;
-    color: var(--ink-soft);
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-  }
+      .plus {
+        width: 26px;
+        height: 26px;
+      }
 
-  @media (min-width: 700px) {
-    body { font-size: 20px; }
-    .content { padding-bottom: 110px; }
-    .placeholder-grid { grid-template-columns: repeat(3, 1fr); }
+      .plus::before { width: 10px; }
+      .plus::after  { height: 10px; }
 
-  }
+      .go-arrow {
+        width: 20px;
+        height: 20px;
+        margin-right: 3px;
+      }
 
-  @media (max-width: 600px) {
-    :root { --content-top: 36px; }
-    body { font-size: 17px; }
-    .hero h1 { margin-bottom: 14px; }
-    .hero-divider { margin-bottom: 18px; }
-    .hero .subhead { font-size: 15px; }
-    .hero .about-line { font-size: 15px; margin-top: 24px; }
-    .trout-stage { margin-top: 0px; }
-    .more-link { font-size: 14px; }
-    .group-title { font-size: 25px; }
-    h2 { font-size: 20px; }
-    .entry-top h3 { font-size: 16px; }
-    .entry-date { font-size: 13px; }
-    .entry-sub { font-size: 14px; }
-    .plus { margin-top: -6px; }
-    .go-arrow { top: calc(16px + (1.65 * 20px - 22px) / 2); }   /* h2 is 20px on phones */
-    .entry-detail p { font-size: 15.5px; }
-    #education .edu-title { font-size: 15px; }
-    .skill-pill { font-size: 13px; }
-    .contact-links a { font-size: 15px; }
-    footer { font-size: 12.5px; }
-  }
-
-</style>
+      .entry-detail p { font-size: 15.5px; }
+      #education p { font-size: 14px; }
+      #education .edu-title { font-size: 13.5px; }
+      .skill-pill { font-size: 13px; }
+      .contact-links a { font-size: 15px; }
+    }
+  </style>
 </head>
 
 <body>
@@ -744,38 +704,55 @@
   <div class="hero">
     <h1>Sam Nguyen</h1>
 
-    <!-- Static divider (styled in the CSS above) -->
     <div class="hero-divider" aria-hidden="true"></div>
 
     <div class="hero-lines">
       <p class="subhead">I'm a Mechanical Engineering student at Iowa State University. Summer 2026, I worked as an Engineering Intern at Thingz in Galena, Illinois. I also contribute to Iowa State’s Formula SAE team as a member of the suspension subsystem.</p>
-      <p class="about-line"><a href="about.html" class="about"> More About Me</a></p>
+      <p class="about-line"><a href="about.html" class="about">More About Me</a></p>
     </div>
 
-    <!-- Trout box. The link row lives inside it; trout.js adds the canvas behind the links. -->
     <div class="trout-stage" id="troutStage">
       <nav class="trout-nav" aria-label="Main">
         <a href="#projects" class="top-link" data-scroll="projects" data-end="fishing-pole-holder">Projects</a>
-        <a href="#thingz" class="top-link" data-scroll="thingz" data-open>Work</a>
+        <a href="#experience" class="top-link" data-scroll="experience" data-end="autodesk">Work</a>
         <a href="#fsae" class="top-link" data-scroll="fsae" data-open>FSAE</a>
         <a href="resume.html" class="top-link">Resume</a>
       </nav>
     </div>
   </div>
 
-  <div class="group-title" role="heading" aria-level="2">Experience</div>
+  <div class="group-title" id="experience" role="heading" aria-level="2">Experience</div>
+
+  <section id="collins" class="toggle-section">
+    <div class="entry">
+      <button class="entry-toggle" type="button" aria-expanded="false">
+        <img class="entry-logo invert-night" src="images/logo-collins.png" alt="Collins Aerospace logo">
+        <div class="entry-main">
+          <h2>Collins Aerospace</h2>
+          <div class="entry-top">
+            <h3>Industrial Engineering Co-Op</h3>
+          </div>
+          <div class="entry-sub">Cedar Rapids, IA • Incoming</div>
+        </div>
+        <span class="plus" aria-hidden="true">+</span>
+      </button>
+
+      <div class="entry-detail">
+        <p>Spring/Summer 2027</p>
+      </div>
+    </div>
+  </section>
 
   <section id="thingz" class="toggle-section">
-    <h2>Thingz</h2>
-
     <div class="entry">
-      <button class="entry-toggle" aria-expanded="false">
+      <button class="entry-toggle" type="button" aria-expanded="false">
+        <img class="entry-logo" src="images/logo-thingz.png" alt="Thingz logo">
         <div class="entry-main">
+          <h2>Thingz</h2>
           <div class="entry-top">
             <h3>Mechanical Engineering Intern</h3>
-            <span class="entry-date">May 2026 – August 2026</span>
           </div>
-          <div class="entry-sub">Galena, IL</div>
+          <div class="entry-sub">Galena, IL • May 2026 – Aug 2026</div>
         </div>
         <span class="plus" aria-hidden="true">+</span>
       </button>
@@ -789,16 +766,15 @@
   </section>
 
   <section id="fsae" class="toggle-section">
-    <h2>Formula SAE EV</h2>
-
     <div class="entry">
-      <button class="entry-toggle" aria-expanded="false">
+      <button class="entry-toggle" type="button" aria-expanded="false">
+        <img class="entry-logo" src="images/logo-fsae.png" alt="Cyclone Racing Formula SAE EV logo">
         <div class="entry-main">
+          <h2>Formula SAE EV</h2>
           <div class="entry-top">
             <h3>Suspension Subsystem Member</h3>
-            <span class="entry-date">Sep 2025 – Present</span>
           </div>
-          <div class="entry-sub">Cyclone Racing · Iowa State University</div>
+          <div class="entry-sub">Cyclone Racing • Sep 2025 – Present</div>
         </div>
         <span class="plus" aria-hidden="true">+</span>
       </button>
@@ -812,16 +788,15 @@
   </section>
 
   <section id="solidworks-club" class="toggle-section">
-    <h2>SolidWorks Club</h2>
-
     <div class="entry">
-      <button class="entry-toggle" aria-expanded="false">
+      <button class="entry-toggle" type="button" aria-expanded="false">
+        <img class="entry-logo" src="images/logo-solidworks.png" alt="ISU SolidWorks Club logo">
         <div class="entry-main">
+          <h2>SolidWorks Club</h2>
           <div class="entry-top">
             <h3>Sophomore Representative</h3>
-            <span class="entry-date">Aug 2025 – Present</span>
           </div>
-          <div class="entry-sub">Iowa State University</div>
+          <div class="entry-sub">ISU • Aug 2025 – Present</div>
         </div>
         <span class="plus" aria-hidden="true">+</span>
       </button>
@@ -834,32 +809,48 @@
     </div>
   </section>
 
+  <section id="autodesk" class="toggle-section">
+    <div class="entry">
+      <button class="entry-toggle" type="button" aria-expanded="false">
+        <img class="entry-logo invert-night" src="images/logo-autodesk.png" alt="Autodesk logo">
+        <div class="entry-main">
+          <h2>Autodesk</h2>
+          <div class="entry-top">
+            <h3>Design &amp; Make Ambassador</h3>
+          </div>
+          <div class="entry-sub">Hybrid • Oct 2026 – Present</div>
+        </div>
+        <span class="plus" aria-hidden="true">+</span>
+      </button>
+
+      <div class="entry-detail">
+        <p>I'm a Design & Make Ambassador for Autodesk, a role I was selected for in October 2026. I lead workshops and events on campus where I share my expertise with other students.</p>
+        <p>I see it as an opportunity to build a community of creative problem-solvers and innovators by advising my peers on how to leverage Autodesk tools. Everyone has ideas they want to realize, but the hard part is translating that into something tangible. The goal for every table talk and workshop is to get that process started and produce something meaningful.</p>
+        <p>Requires knowledge of Autodesk products such as Fusion, Inventor, AutoCAD, Revit, Forma, ReCap, and Civil 3D.</p>
+      </div>
+    </div>
+  </section>
+
   <div class="group-title" id="projects" role="heading" aria-level="2">Projects</div>
 
   <section id="fishing-pole-holder" class="toggle-section">
     <a class="section-link" href="fishing-pole-holder.html">
-      <h2>Fishing Pole Holder</h2>
-
-      <div class="entry">
-        <div class="entry-row">
-          <div class="entry-main">
-            <div class="entry-top">
-              <h3>Self taught hand-sketching, CAD, and 3D printing.</h3>
-            </div>
-          </div>
+      <canvas class="entry-logo" id="fph-logo-dither" role="img" aria-label="Fishing Pole Holder CAD icon"></canvas>
+      <div class="entry-main">
+        <h2>Fishing Pole Holder</h2>
+        <div class="entry-top">
+          <h3>Self taught hand-sketching, CAD, and 3D printing.</h3>
         </div>
       </div>
-
-      <!-- Arrow: sits on the title row ("Fishing Pole Holder"), not the grey line below -->
       <svg class="go-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 12h16M14 6l6 6-6 6"/>
       </svg>
     </a>
   </section>
 
-  <section id="skills">
-    <h2>Skills</h2>
+  <div class="group-title" role="heading" aria-level="2">Skills</div>
 
+  <section id="skills">
     <div class="skills-list">
       <span class="skill-pill">SolidWorks CSWP</span>
       <span class="skill-pill">Autodesk Inventor</span>
@@ -868,54 +859,49 @@
       <span class="skill-pill">Microsoft Excel</span>
       <span class="skill-pill">Microsoft Word</span>
       <span class="skill-pill">Microsoft PowerPoint</span>
-      <span class="skill-pill">Metal Lathe</span>
-      <span class="skill-pill">MIG Welding</span>
-      <span class="skill-pill">Grinder &amp; Sander</span>
-      <span class="skill-pill">Horizontal &amp; Vertical Bandsaw</span>
-      <span class="skill-pill">Table Saw</span>
-      <span class="skill-pill">Mill</span>
-      <span class="skill-pill">Drill Press</span>
     </div>
   </section>
 
+  <div class="group-title" role="heading" aria-level="2">Education</div>
+
   <section id="education">
-    <h2>Education</h2>
     <p>
-      <span class="edu-title">Iowa State University</span> —
-      B.S. Mechanical Engineering, 4.00 GPA<br>
-      Expected May 2029 · Ames, Iowa
+      <span class="edu-title">Iowa State University</span><br>
+      B.S. Mechanical Engineering<br>
+      4.00 GPA<br>
+      Expected May 2029 • Ames, Iowa
     </p>
   </section>
 
-  <section id="angling">
-    <h2>Angling</h2>
+  <div class="group-title" role="heading" aria-level="2">Angling</div>
 
+  <section id="angling">
     <p>
       Catch and release. Click on photo to enlarge. More to come.
     </p>
 
     <div class="placeholder-grid" id="anglingGrid">
-        <button class="photo-thumb" data-src="images/angling-4.jpg" aria-label="Open photo: holding a small trout">
-          <img src="images/angling-4.jpg" alt="Holding a small trout caught along the bank">
-        </button>
-        <button class="photo-thumb" data-src="images/angling-5.jpg" aria-label="Open photo: holding a largemouth bass">
-          <img src="images/angling-5.jpg" alt="Holding a largemouth bass near the water">
-        </button>
-        <button class="photo-thumb" data-src="images/angling-6.jpg" aria-label="Open photo: holding a brown trout in the shallows">
-          <img src="images/angling-6.jpg" alt="Holding a brown trout in the shallows">
+      <button class="photo-thumb" data-src="images/angling-4.jpg" aria-label="Open photo: holding a small trout">
+        <img src="images/angling-4.jpg" alt="Holding a small trout caught along the bank">
+      </button>
+      <button class="photo-thumb" data-src="images/angling-5.jpg" aria-label="Open photo: holding a largemouth bass">
+        <img src="images/angling-5.jpg" alt="Holding a largemouth bass near the water">
+      </button>
+      <button class="photo-thumb" data-src="images/angling-6.jpg" aria-label="Open photo: holding a brown trout in the shallows">
+        <img src="images/angling-6.jpg" alt="Holding a brown trout in the shallows">
       </button>
     </div>
 
     <div class="hero-extra" id="anglingExtra">
       <div class="placeholder-grid">
-      <button class="photo-thumb" data-src="images/angling-1.jpg" aria-label="Open photo: fishing rod over a misty river at sunset">
-        <img src="images/angling-1.jpg" alt="Fishing rod extended over a misty river at sunset">
-      </button>
-      <button class="photo-thumb" data-src="images/angling-2.jpg" aria-label="Open photo: misty river through summer trees">
-        <img src="images/angling-2.jpg" alt="Misty river winding through summer trees">
-      </button>
-      <button class="photo-thumb" data-src="images/angling-3.jpg" aria-label="Open photo: dusk over a creek in a grassy field">
-        <img src="images/angling-3.jpg" alt="Dusk view of a creek in a grassy field">
+        <button class="photo-thumb" data-src="images/angling-1.jpg" aria-label="Open photo: fishing rod over a misty river at sunset">
+          <img src="images/angling-1.jpg" alt="Fishing rod extended over a misty river at sunset">
+        </button>
+        <button class="photo-thumb" data-src="images/angling-2.jpg" aria-label="Open photo: misty river through summer trees">
+          <img src="images/angling-2.jpg" alt="Misty river winding through summer trees">
+        </button>
+        <button class="photo-thumb" data-src="images/angling-3.jpg" aria-label="Open photo: dusk over a creek in a grassy field">
+          <img src="images/angling-3.jpg" alt="Dusk view of a creek in a grassy field">
         </button>
       </div>
     </div>
@@ -925,16 +911,16 @@
     </button>
   </section>
 
-  <section id="art">
-    <h2>Art</h2>
+  <div class="group-title" role="heading" aria-level="2">Art</div>
 
+  <section id="art">
     <p>Outside of engineering, I like to film and edit videos. Some of my films are on Youtube, but I plan on posting some engineering projects on there too.</p>
     <p><a href="https://www.youtube.com/channel/UCLad_8ab3igRPqmnUffmAcw" target="_blank" rel="noopener">My Youtube channel</a></p>
   </section>
 
-  <section id="contact">
-    <h2>Contacts</h2>
+  <div class="group-title" role="heading" aria-level="2">Contacts</div>
 
+  <section id="contact">
     <p>
       Open to conversations about internships, co-ops, and roles in
       consumer, automotive, and aerospace industries.
@@ -960,7 +946,7 @@
   </section>
 
   <footer>
-    Sam Nguyen
+    <span>Sam Nguyen</span>
   </footer>
 
 </div>
@@ -1146,7 +1132,6 @@
       if (!el) return;
       e.preventDefault();
 
-      // runs when the trout reaches the clicked spot (or the fallback timer fires)
       function go() {
         var endId = link.getAttribute('data-end');
         var endEl = (endId && document.getElementById(endId)) || el;
@@ -1177,7 +1162,7 @@
     });
   });
 
-  // Resume: wait for the trout, then switch pages. Ctrl/cmd/shift-click skips the wait (new tab/window).
+  // Resume: wait for the trout, then switch pages.
   var resumeLink = document.querySelector('.top-link[href="resume.html"]');
   if (resumeLink) {
     resumeLink.addEventListener('click', function (e) {
@@ -1186,6 +1171,217 @@
       window.troutGoTo(resumeLink, e, function () { window.location.href = resumeLink.href; });
     });
   }
+})();
+</script>
+
+<script>
+/* Bayer-dithered Fishing Pole Holder thumbnail (matches theme day/night fade) */
+(function () {
+  'use strict';
+
+  var cv = document.getElementById('fph-logo-dither');
+  if (!cv) return;
+
+  var TILE_SIZE = 3;
+  var TILE_DOT = 1;
+  var TILE_ALPHA_CUT = 23;
+
+  function bayerRanks(n) {
+    var s = 1, m = [[0]], x, y, size, add = [[0, 2], [3, 1]];
+    while (s < n) s *= 2;
+    for (size = 1; size < s; size *= 2) {
+      var m2 = [];
+      for (y = 0; y < size * 2; y++) {
+        m2.push([]);
+        for (x = 0; x < size * 2; x++) {
+          m2[y].push(4 * m[y % size][x % size] + add[Math.floor(y / size)][Math.floor(x / size)]);
+        }
+      }
+      m = m2;
+    }
+    var list = [];
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) list.push({ i: y * n + x, v: m[y][x] });
+    list.sort(function (a, b) { return a.v - b.v; });
+    var out = new Array(n * n);
+    for (var r = 0; r < list.length; r++) out[list[r].i] = r;
+    return out;
+  }
+
+  var SILHOUETTE = [
+    [0.508, 0.002], [0.928, 0.232], [0.942, 0.258], [0.942, 0.605],
+    [0.908, 0.748], [0.802, 0.812], [0.682, 0.735], [0.688, 0.858],
+    [0.482, 0.990], [0.435, 0.990], [0.025, 0.752], [0.025, 0.285],
+    [0.048, 0.258]
+  ];
+
+  function inSilhouette(nx, ny) {
+    var inside = false;
+    for (var i = 0, j = SILHOUETTE.length - 1; i < SILHOUETTE.length; j = i++) {
+      var xi = SILHOUETTE[i][0], yi = SILHOUETTE[i][1];
+      var xj = SILHOUETTE[j][0], yj = SILHOUETTE[j][1];
+      if (((yi > ny) !== (yj > ny)) && (nx < (xj - xi) * (ny - yi) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  var img = new Image();
+  img.src = 'images/cad-v3.jpg';
+
+  var dots = [];
+  var lastSize = 0;
+
+  function draw() {
+    if (!lastSize || !dots.length) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, lastSize, lastSize);
+
+    var ink = (window.siteTheme && window.siteTheme.rgb)
+      ? 'rgb(' + window.siteTheme.rgb('ink') + ')'
+      : (getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#f2f2f2');
+
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    for (var i = 0; i < dots.length; i += 2) {
+      ctx.rect(dots[i], dots[i + 1], TILE_DOT, TILE_DOT);
+    }
+    ctx.fill();
+  }
+
+  function build() {
+    if (!img.complete || !img.naturalWidth) return;
+
+    var size = Math.round(cv.getBoundingClientRect().width) || 76;
+    if (size === lastSize && dots.length) { draw(); return; }
+    lastSize = size;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(size * dpr);
+    cv.height = Math.round(size * dpr);
+
+    // Fit CAD image inside the square without stretching
+    var aspect = img.naturalWidth / img.naturalHeight;
+    var iw = aspect >= 1 ? size : Math.round(size * aspect);
+    var ih = aspect >= 1 ? Math.round(size / aspect) : size;
+
+    var raw = document.createElement('canvas');
+    raw.width = iw;
+    raw.height = ih;
+    var rctx = raw.getContext('2d', { willReadFrequently: true });
+    rctx.drawImage(img, 0, 0, iw, ih);
+    var rdata = rctx.getImageData(0, 0, iw, ih).data;
+
+    for (var y = 0; y < ih; y++) {
+      for (var x = 0; x < iw; x++) {
+        var idx = (y * iw + x) * 4;
+        var r = rdata[idx], g = rdata[idx + 1], b = rdata[idx + 2];
+        var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        var blueTint = b - r;
+
+        if (!inSilhouette(x / iw, y / ih) || lum > 212 || (blueTint < 6 && lum > 150)) {
+          rdata[idx + 3] = 0;
+        } else {
+          var norm = Math.max(0, Math.min(1, (lum - 55) / (190 - 55)));
+          var val = Math.round((0.22 + (1 - norm) * 0.73) * 255);
+          rdata[idx] = val;
+          rdata[idx + 1] = val;
+          rdata[idx + 2] = val;
+          rdata[idx + 3] = 255;
+        }
+      }
+    }
+    rctx.putImageData(new ImageData(rdata, iw, ih), 0, 0);
+
+    var T = TILE_SIZE;
+    var Dt = Math.max(1, TILE_DOT);
+    var n = Math.max(1, Math.floor(T / Dt));
+    var n2 = n * n;
+    var tileRanks = bayerRanks(n);
+    var wc = Math.max(1, Math.floor(iw / T));
+    var hc = Math.max(1, Math.floor(ih / T));
+
+    var fx = document.createElement('canvas');
+    fx.width = wc;
+    fx.height = hc;
+    var fxctx = fx.getContext('2d', { willReadFrequently: true });
+    fxctx.drawImage(raw, 0, 0, wc, hc);
+    var d = fxctx.getImageData(0, 0, wc, hc).data;
+
+    var ox = Math.floor((size - wc * T) / 2);
+    var oy = Math.floor((size - hc * T) / 2);
+
+    dots = [];
+    for (var cy = 0; cy < hc; cy++) {
+      for (var cx = 0; cx < wc; cx++) {
+        var p = (cy * wc + cx) * 4, a = d[p + 3];
+        if (a < TILE_ALPHA_CUT) continue;
+        var lit = (d[p] / 255) * (a / 255) * n2;
+        if (lit <= 0) continue;
+        var bx = ox + cx * T, by = oy + cy * T;
+        for (var ty = 0; ty < n; ty++) {
+          for (var tx = 0; tx < n; tx++) {
+            if (lit > tileRanks[ty * n + tx]) {
+              dots.push(bx + tx * Dt, by + ty * Dt);
+            }
+          }
+        }
+      }
+    }
+
+    draw();
+  }
+
+  img.onload = build;
+  if (img.complete) build();
+  window.addEventListener('themechange', draw);
+  window.addEventListener('resize', build);
+})();
+</script>
+
+<script>
+/* Sync monochrome logos (Collins, Autodesk) with day/night theme fade */
+(function () {
+  function parseRGB(str) {
+    if (!str) return null;
+    str = str.trim();
+    var nums = str.match(/\d+/g);
+    if (nums && nums.length >= 3 && str[0] !== '#') {
+      return [+nums[0], +nums[1], +nums[2]];
+    }
+    if (str[0] === '#') {
+      var hex = str.slice(1);
+      if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      if (hex.length === 6) {
+        return [
+          parseInt(hex.slice(0, 2), 16),
+          parseInt(hex.slice(2, 4), 16),
+          parseInt(hex.slice(4, 6), 16)
+        ];
+      }
+    }
+    return null;
+  }
+
+  function updateLogos() {
+    var raw = (window.siteTheme && window.siteTheme.rgb)
+      ? window.siteTheme.rgb('bg')
+      : getComputedStyle(document.body).getPropertyValue('--bg');
+    var rgb = parseRGB(raw);
+    if (!rgb) return;
+
+    var lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+    var t = Math.max(0, Math.min(1, (0.92 - lum) / 0.8));
+    var root = document.documentElement.style;
+    root.setProperty('--logo-invert', t.toFixed(3));
+    root.setProperty('--logo-bright', (1 - 0.08 * t).toFixed(3));
+  }
+
+  updateLogos();
+  window.addEventListener('themechange', updateLogos);
+  window.addEventListener('load', updateLogos);
 })();
 </script>
 
