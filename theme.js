@@ -36,7 +36,7 @@
      ================================================================== */
   var PALETTE = {
     night: {
-      bg:       '#161616',   // page background
+      bg:       '#141414',   // page background
       ink:      '#f2f2f2',   // main text (and the far end of every gradient)
       inkSoft:  '#9a9a96',   // secondary text
       accent:   '#4da3ff'    // MAIN COLOR, night: lighter blue for contrast on dark
