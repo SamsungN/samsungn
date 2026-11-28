@@ -1,448 +1,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fishing Pole Holder • Sam Nguyen</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
-<script src="theme.js"></script>
-<style>
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-400.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-500.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-600.woff2') format('woff2');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-700.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  /* All colors come from theme.js as CSS variables:
-     --bg --ink --ink-soft --accent --accent-tint --line --surface --hover-tint
-     --flame --flame-vertical --accent-fade --accent-fade-vertical
-     To change a color, edit the PALETTE in theme.js, not this file. */
-  :root {
-    --content-max: 620px;
-
-    /* ---- Desktop values: edit these. Phones scale automatically (see --scale below). ---- */
-    --space-top: 70px;       /* "SamsungN" row  ->  page title */
-    --space-section: 65px;    /* last paragraph  ->  next divider */
-    --space-divider: 28px;    /* divider  ->  its header */
-    --space-header: 18px;     /* header  ->  first paragraph */
-    --space-para: 20px;       /* paragraph  ->  paragraph */
-    --space-meta: 20px;       /* grey line under the title  ->  first paragraph */
-    --space-media: 36px;      /* text  <->  image galleries */
-    --gap-images: 14px;       /* between images */
-
-    --size-head: 27px;        /* page title + section headers */
-    --size-text: 18px;        /* paragraphs */
-    --size-meta: 16px;        /* grey line under the title */
-
-    /* Phone multipliers: spacing, header text and body text each shrink by these on screens <= 600px. */
-    --scale: 1;
-    --head-scale: 1;
-    --text-scale: 1;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-  }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Bitter';
-    font-size: 19px;
-    line-height: 1.72;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  a {
-    color: var(--ink);
-  }
-
-  a:hover {
-    color: var(--accent);
-  }
-
-  canvas#wave {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    display: block;
-  }
-
-  .content {
-    position: relative;
-    z-index: 1;
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: 64px 24px 90px;
-  }
-
-  /* Top row */
-
-  .top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: calc(var(--space-top) * var(--scale));
-  }
-  .name {
-    font-family: 'Azeret Mono';
-    font-size: clamp(22px, 5vw, 30px);
-    font-style: normal;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--ink);
-    margin-left: 0;         /* every left edge on this page (name, text, dividers, images) is the same line */
-    position: relative;
-    top: 2px;
-  }
-
-  .home {
-    font-family: 'Bitter';
-    font-size: 16px;
-    font-weight: 300;
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 6px;
-  }
-
-  .home:hover {
-    color: var(--accent);
-  }
-
-  /* Page title and section headers share one style, so "Fishing Pole Holder" matches every header below it. */
-
-  h1,
-  h2 {
-    font-family: 'Azeret Mono';
-    font-size: calc(var(--size-head) * var(--head-scale));
-    line-height: 1.3;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--ink);
-    text-align: left;
-    margin: 0 0 calc(var(--space-header) * var(--scale)) 0;
-    padding: 0;
-  }
-
-  /* Grey line under the title: "Custom 3D-printed vehicle attachment · Completed" */
-
-  .page-meta {
-    font-family: 'Bitter';
-    font-size: calc(var(--size-meta) * var(--text-scale));
-    line-height: 1.5;
-    color: var(--ink-soft);
-    margin: calc(0px * var(--scale)) 0 calc(var(--space-meta) * var(--scale)) 0;
-  }
-
-  section {
-    margin: 0 0 calc(var(--space-section) * var(--scale)) 0;
-    position: relative;
-  }
-
-  /* Static section dividers: the accent-to-ink gradient (--flame), full content width.
-     Small gap from divider down to its header; the big gap sits below the last paragraph (section margin). */
-
-  section.divided::before {
-    content: '';
-    display: block;
-    height: 2px;
-    background: var(--flame) left bottom / 100% 1px no-repeat;
-    margin: 0 0 calc(var(--space-divider) * var(--scale)) 0;
-  }
-
-  /* Write-up text */
-
-  .writeup p {
-    margin: 0 0 calc(var(--space-para) * var(--scale)) 0;
-    font-size: calc(var(--size-text) * var(--text-scale));
-    line-height: 1.78;
-    color: var(--ink);
-  }
-
-  .writeup p:last-of-type {
-    margin-bottom: 0;
-  }
-
-  /* Static Bayer-dithered CAD V3 figure */
-
-  .dither-wrap {
-    margin: calc(var(--space-media) * var(--scale)) auto 0;
-    display: flex;
-    justify-content: center;
-  }
-
-  canvas#cad-dither {
-    display: block;
-    max-width: 200px;
-    width: 100%;
-    height: auto;
-    border: none;
-    outline: none;
-    background: transparent;
-    pointer-events: none;
-  }
-
-  /* Full-width uncropped image */
-
-  .wide-media {
-    margin: calc(var(--space-media) * var(--scale)) 0 0 0;
-  }
-
-  .wide-media button {
-    appearance: none;
-    padding: 0;
-    margin: 0;
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: zoom-in;
-    display: block;
-    transition: border-color 0.25s ease;
-  }
-
-  .wide-media button:hover,
-  .wide-media button:focus-visible {
-    border-color: var(--accent);
-    outline: none;
-  }
-
-  .wide-media img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  /* Image galleries */
-
-  .gallery {
-    display: grid;
-    gap: calc(var(--gap-images) * var(--scale));
-    margin: calc(var(--space-media) * var(--scale)) 0;
-  }
-
-  .gallery.thumbs {
-    grid-template-columns: repeat(5, 1fr);
-  }
-
-  .gallery.cad {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .writeup .gallery:last-child {
-    margin-bottom: 0;
-  }
-
-  .gallery button {
-    appearance: none;
-    padding: 0;
-    margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: zoom-in;
-    display: block;
-    aspect-ratio: 1 / 1;
-    transition: border-color 0.25s ease;
-  }
-
-  .gallery button:hover,
-  .gallery button:focus-visible {
-    border-color: var(--accent);
-    outline: none;
-  }
-
-  .gallery img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Results: 2x2 grid that fits inside the content width (each photo can still be enlarged) */
-
-  .results-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: calc(var(--gap-images) * var(--scale));
-    margin: calc(var(--space-media) * var(--scale)) 0 0 0;
-  }
-
-  .results-grid button {
-    appearance: none;
-    padding: 0;
-    margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: zoom-in;
-    display: block;
-    aspect-ratio: 1 / 1;
-    transition: border-color 0.25s ease;
-  }
-
-  .results-grid button:hover,
-  .results-grid button:focus-visible {
-    border-color: var(--accent);
-    outline: none;
-  }
-
-  .results-grid img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Lightbox */
-
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    background: rgba(10, 10, 10, 0.88);
-    padding: 24px;
-  }
-
-  .lightbox.open {
-    display: flex;
-  }
-
-  .lightbox img {
-    max-width: min(92vw, 900px);
-    max-height: 88vh;
-    width: auto;
-    height: auto;
-    border-radius: 10px;
-    display: block;
-  }
-
-  .lightbox button {
-    appearance: none;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    color: #fff;
-    font-family: 'Azeret Mono';
-    font-size: 15px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: border-color 0.25s ease, color 0.25s ease;
-  }
-
-  .lightbox button:hover,
-  .lightbox button:focus-visible {
-    border-color: #fff;
-    outline: none;
-  }
-
-  .lb-prev,
-  .lb-next {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
-    padding: 0;
-  }
-
-  .lb-prev { left: 18px; }
-  .lb-next { right: 18px; }
-
-  footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13.5px;
-    color: var(--ink-soft);
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-  }
-
-  /* Phones: only the multipliers change; every spacing/size above follows from the desktop values. */
-  @media (max-width: 600px) {
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fishing Pole Holder • Sam Nguyen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
     :root {
-      --scale: 0.7;
-      --head-scale: 0.8;
-      --text-scale: 0.85;
+      /* ---- Desktop values: edit these. Phones scale automatically (see --scale below). ---- */
+      --space-section: 65px;    /* last paragraph  ->  next divider */
+      --space-divider: 28px;    /* divider  ->  its header */
+      --space-header: 18px;     /* header  ->  first paragraph */
+      --space-para: 20px;       /* paragraph  ->  paragraph */
+      --space-meta: 20px;       /* grey line under the title  ->  first paragraph */
+      --space-media: 36px;      /* text  <->  image galleries */
+      --gap-images: 14px;       /* between images */
+
+      --size-head: 27px;        /* page title + section headers */
+      --size-text: 18px;        /* paragraphs */
+      --size-meta: 14.5px;      /* grey line under the title (matches index project subtitle) */
+
+      /* Phone multipliers */
+      --scale: 1;
+      --head-scale: 1;
+      --text-scale: 1;
     }
 
-    body {
-      font-size: 17px;
+    /* Page title and section headers share one style on project pages */
+    h1,
+    h2 {
+      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-size: calc(var(--size-head) * var(--head-scale));
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      text-align: left;
+      margin: 0 0 calc(var(--space-header) * var(--scale)) 0;
+      padding: 0;
     }
 
-    .content {
-      padding: 48px 20px 70px;
+    .page-meta {
+      font-family: 'Bitter', Arial, sans-serif;
+      font-size: var(--size-meta);
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin: 0 0 calc(var(--space-meta) * var(--scale)) 0;
     }
 
-    .name {
-      font-size: 24px;
+    section {
+      margin: 0 0 calc(var(--space-section) * var(--scale)) 0;
     }
 
-    .home {
-      font-size: 15px;
+    section.divided::before {
+      content: '';
+      display: block;
+      height: 2px;
+      background: var(--flame) left bottom / 100% 1px no-repeat;
+      margin: 0 0 calc(var(--space-divider) * var(--scale)) 0;
+    }
+
+    /* Write-up text */
+    .writeup p {
+      margin: 0 0 calc(var(--space-para) * var(--scale)) 0;
+      font-size: calc(var(--size-text) * var(--text-scale));
+      line-height: 1.78;
+      color: var(--ink);
+    }
+
+    .writeup p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    /* Static Bayer-dithered CAD V3 figure */
+    .dither-wrap {
+      margin: calc(var(--space-media) * var(--scale)) auto 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    canvas#cad-dither {
+      display: block;
+      max-width: 200px;
+      width: 100%;
+      height: auto;
+      border: none;
+      outline: none;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    /* Full-width uncropped image */
+    .wide-media {
+      margin: calc(var(--space-media) * var(--scale)) 0 0 0;
+    }
+
+    .wide-media button {
+      appearance: none;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      background: var(--surface);
+      border: none;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .wide-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Image galleries */
+    .gallery {
+      display: grid;
+      gap: calc(var(--gap-images) * var(--scale));
+      margin: calc(var(--space-media) * var(--scale)) 0;
     }
 
     .gallery.thumbs {
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      grid-template-columns: repeat(5, 1fr);
     }
 
-    .lb-prev { left: 8px; }
-    .lb-next { right: 8px; }
-
-    footer {
-      font-size: 12.5px;
+    .gallery.cad {
+      grid-template-columns: repeat(3, 1fr);
     }
-  }
-</style>
+
+    .writeup .gallery:last-child {
+      margin-bottom: 0;
+    }
+
+    .gallery button,
+    .results-grid button {
+      appearance: none;
+      padding: 0;
+      margin: 0;
+      background: var(--surface);
+      border: none;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      display: block;
+      aspect-ratio: 1 / 1;
+    }
+
+    .gallery img,
+    .results-grid img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: calc(var(--gap-images) * var(--scale));
+      margin: calc(var(--space-media) * var(--scale)) 0 0 0;
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --scale: 0.7;
+        --head-scale: 0.8;
+        --text-scale: 0.85;
+        --size-meta: 13px;
+      }
+
+      .gallery.thumbs {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -510,7 +249,7 @@
     </div>
 
     <p>
-      3D printing was the ideal method for fabricating the holders. Iteration was easy, and the Bambu Lab X1C at ISU's makerspace was free to use. The only cost was the PLA filament, which totaled about $2.87. With only 5% infill, the parts were plenty durable. The holders were two unique designs, because one end of the pole was the large handle, while the other was the small rod end. 
+      3D printing was the ideal method for fabricating the holders. Iteration was easy, and the Bambu Lab X1C at ISU's makerspace was free to use. The only cost was the PLA filament, which totaled about $2.87. With only 5% infill, the parts were plenty durable. The holders were two unique designs, because one end of the pole was the large handle, while the other was the small rod end.
     </p>
   </section>
 
@@ -633,8 +372,6 @@
     return out;
   }
 
-  /* Normalized silhouette polygon around the V3 CAD block so any ground shadow
-     outside the part boundary is cleanly excluded along with the studio backdrop. */
   var SILHOUETTE = [
     [0.508, 0.002],
     [0.928, 0.232],
@@ -686,7 +423,6 @@
     cv.style.width = w + 'px';
     cv.style.height = h + 'px';
 
-    /* Sample image at full resolution to strip the background and map CAD shading to density */
     var raw = document.createElement('canvas');
     raw.width = w;
     raw.height = h;
@@ -701,12 +437,9 @@
         var lum = 0.299 * r + 0.587 * g + 0.114 * b;
         var blueTint = b - r;
 
-        /* The CAD model has a cool slate tint (blue > red) and mid-grey luminance,
-           whereas the backdrop and ground shadow are neutral white/grey. */
         if (!inSilhouette(x / w, y / h) || lum > 212 || (blueTint < 6 && lum > 150)) {
           rdata[idx + 3] = 0;
         } else {
-          /* Map darker CAD faces and wireframe creases to higher dot density (0.22 .. 0.95) */
           var norm = (lum - 55) / (190 - 55);
           if (norm < 0) norm = 0;
           if (norm > 1) norm = 1;
@@ -721,7 +454,6 @@
     }
     rctx.putImageData(new ImageData(rdata, w, h), 0, 0);
 
-    /* Downsample into 1px-per-cell canvas just like fx in bg-trout.js */
     var fx = document.createElement('canvas');
     fx.width = wc;
     fx.height = hc;
@@ -758,6 +490,7 @@
 
   img.onload = render;
   if (img.complete) render();
+  window.addEventListener('themechange', render);
 })();
 </script>
 
