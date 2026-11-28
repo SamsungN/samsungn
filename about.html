@@ -1,162 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About Me • Sam Nguyen</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
-<script src="theme.js"></script>
-<style>
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-400.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-500.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-600.woff2') format('woff2');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Azeret Mono';
-    src: url('fonts/AzeretMono-700.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  /* All colors come from theme.js as CSS variables (--bg --ink --ink-soft --accent ...).
-     To change a color, edit the PALETTE in theme.js, not this file. */
-
-  * {
-    box-sizing:border-box;
-  }
-
-  body {
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Bitter';
-    font-size:19px;
-    line-height:1.72;
-    -webkit-font-smoothing:antialiased;
-  }
-
-  canvas#wave {
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    z-index:0;
-    display:block;
-  }
-
-  .content {
-    position:relative;
-    z-index:1;
-    max-width:620px;
-    margin:0 auto;
-    padding:64px 24px 90px;
-  }
-
-  .top-row {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:28px;
-  }
-
-  .name {
-    font-family:'Azeret Mono';
-    font-size:clamp(22px,5vw,30px);
-    font-style:normal;
-    font-weight:600;
-    line-height:1;
-    color:var(--ink);
-    position:relative;
-    top:2px;
-  }
-
-  .home {
-    font-family:'Bitter';
-    font-size:16px;
-    font-weight:300;
-    color:var(--ink);
-    text-decoration:underline;
-    text-underline-offset:6px;
-  }
-
-  .home:hover {
-    color:var(--accent);
-  }
-
-  h1 {
-    font-family:'Bitter';
-    font-size:clamp(2rem,8vw,2.6rem);
-    line-height:1.15;
-    font-weight:600;
-    margin:0 0 32px;
-    text-align:center;
-  }
-
-  .portrait {
-    max-width:500px;
-    display:block;
-    width:100%;
-    aspect-ratio:5 / 3;
-    object-fit:cover;
-    border:1px solid var(--ink-soft);
-    border-radius:12px;
-    margin:40px auto 32px;
-  }
-
-  p {
-    margin:0 0 18px;
-    font-size:19px;
-    line-height:1.72;
-  }
-
-  @media (max-width:600px) {
-    body {
-      font-size:17px;
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="shortcut icon" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Me • Sam Nguyen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .about-body p {
+      margin: 0 0 36px;
+      font-size: 17.5px;
+      line-height: 1.72;
     }
 
-    .content {
-      padding:42px 20px 70px;
+    .about-body p:last-of-type {
+      margin-bottom: 0;
     }
 
-    .name {
-      font-size:24px;
+    .portrait {
+      max-width: 500px;
+      display: block;
+      width: 100%;
+      aspect-ratio: 5 / 3;
+      object-fit: cover;
+      border-radius: 10px;
+      margin: 40px auto 0;
     }
 
-    .home {
-      font-size:15px;
+    @media (max-width: 600px) {
+      .about-body p {
+        margin-bottom: 30px;
+        font-size: 15.5px;
+        line-height: 1.7;
+      }
     }
-
-    p {
-      font-size:17px;
-      line-height:1.7;
-    }
-  }
-</style>
+  </style>
 </head>
 
 <body>
@@ -168,20 +52,26 @@
     <a class="home" href="index.html">HOME</a>
   </div>
 
-  <h1>About Me</h1>
+  <h1 class="page-title">About Me</h1>
 
-  <p>
-    Samsung Nguyen is my legal name.<br>
-    Yes, really.<br>
-    I go by Sam or Samsung, so pick whichever feels natural to you!
-  </p>
+  <section class="about-body">
+    <p>
+      Samsung Nguyen is my legal name.<br>
+      Yes, really.<br>
+      I go by Sam or Samsung, so pick whichever feels natural to you!
+    </p>
 
-  <p>I'm a sophomore mechanical engineering student who thrives in conditions where I can rapidly develop my capabilities. At Thingz, I mastered new software and gained experience building digital twins of electrical substations across the nation. In Formula, I contribute to the suspension subsystem of an electric race car, taking ownership of a variety of design and manufacturing projects. I also serve as the Sophomore Representative for ISU's SolidWorks Club, where I mentor other engineering students developing CAD skills.</p>
+    <p>I'm a sophomore mechanical engineering student who thrives in conditions where I can rapidly develop my capabilities. At Thingz, I mastered new software and gained experience building digital twins of electrical substations across the nation. In Formula, I contribute to the suspension subsystem of an electric race car, taking ownership of a variety of design and manufacturing projects. I also serve as the Sophomore Representative for ISU's SolidWorks Club, where I mentor other engineering students developing CAD skills.</p>
 
-  <p>I do my best thinking when I'm slightly out of my depth. Whether it's designing a critical suspension component or teaching myself how to fish, the learning curve is the part I look forward to.</p>
+    <p>I do my best thinking when I'm slightly out of my depth. Whether it's designing a critical suspension component or teaching myself how to fish, the learning curve is the part I look forward to.</p>
 
-  <img class="portrait" src="images/about.jpg" alt="Samsung Nguyen">
+    <img class="portrait" src="images/about.jpg" alt="Samsung Nguyen">
+  </section>
 
+  <footer>
+    <a class="home" href="index.html">HOME</a>
+    <span>Sam Nguyen</span>
+  </footer>
 </div>
 
 <script src="sin-wave.js"></script>
