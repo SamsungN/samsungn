@@ -36,7 +36,7 @@
      ================================================================== */
   var PALETTE = {
     night: {
-      bg:       '#141414',   // page background
+      bg:       '#161616',   // page background
       ink:      '#f2f2f2',   // main text (and the far end of every gradient)
       inkSoft:  '#9a9a96',   // secondary text
       accent:   '#4da3ff'    // MAIN COLOR, night: lighter blue for contrast on dark
@@ -44,7 +44,7 @@
     day: {
       bg:       '#ffffff',
       ink:      '#050505',
-      inkSoft:  '#3a3a37',
+      inkSoft:  '#71716c',
       accent:   '#0a4fa3'    // MAIN COLOR, day: strong marine blue (about 7:1 on the day bg)
     }
   };
