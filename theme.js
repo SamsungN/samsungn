@@ -15,11 +15,14 @@
    - Estimates whether the sun is up for the visitor (from their timezone, no location prompt)
      and sets <html data-theme="day"> or "night" before the page paints.
    - Flips live, with a smooth fade, when the sun rises or sets while the page is open.
-   - Clicking the name in the index hero (.hero h1) flips the theme by hand. The override lasts
-     until the next real sunrise/sunset, or until the page reloads.
-   - Shares the animated theme with the canvases (sin-wave.js, trout.js):
+   - Exposes window.siteTheme.toggle() for the Bayer trout theme toggle (bayer-dither.js).
+     Manual overrides persist across pages via localStorage until toggled again or until the
+     next real sunrise/sunset.
+   - Syncs monochrome logo inversion CSS variables (--logo-invert, --logo-bright) on every frame.
+   - Shares the animated theme with the canvases (sin-wave.js, trout.js, bayer-dither.js):
        window.siteTheme.mix              0 = night ... 1 = day (animated)
        window.siteTheme.isDay()          true if the target theme is day
+       window.siteTheme.toggle()         flips theme manually, persists override, starts fade
        window.siteTheme.blend(n, d)      blends a number (or equal-length array) from night to day
        window.siteTheme.color(key)       current [r,g,b] of a palette key ('bg','ink','inkSoft','accent')
        window.siteTheme.rgb(key)         the same, as a "r,g,b" string for rgba(...) use
@@ -37,9 +40,9 @@
   var PALETTE = {
     night: {
       bg:       '#141414',   // page background
-      ink:      '#f2f2f2',   // main text (and the far end of every gradient)
+      ink:      '#dcd9d0',   // main text (warm off-white to reduce night glare)
       inkSoft:  '#9a9a96',   // secondary text
-      accent:   '#4da3ff'    // MAIN COLOR, night: lighter blue for contrast on dark
+      accent:   '#66a0e0'    // MAIN COLOR, night: softened blue for comfortable night contrast
     },
     day: {
       bg:       '#ffffff',
@@ -67,6 +70,7 @@
   var TRANSITION_MS = 900;   // length of the night <-> day fade
   var LAT_GUESS = 40;        // assumed latitude (deg). Only affects sunrise/sunset times; longitude comes from the timezone
   var CHECK_MS = 30000;      // how often to re-check the sun while the page is open
+  var STORAGE_KEY = 'siteThemeOverride';
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,6 +95,41 @@
   });
 
   /* ------------------------------------------------------------------
+     STORAGE HELPERS (persist manual override across pages)
+     ------------------------------------------------------------------ */
+  function readOverride(currentAutoDay) {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      if (typeof saved.day !== 'boolean' || typeof saved.autoDayAtSet !== 'boolean') {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      // If the sun crossed sunrise/sunset since the user toggled, drop the override
+      if (saved.autoDayAtSet !== currentAutoDay) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
+      return saved.day;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveOverride(day, currentAutoDay) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ day: day, autoDayAtSet: currentAutoDay }));
+    } catch (e) {}
+  }
+
+  function clearOverride() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------
      SUN ESTIMATE
      Longitude is guessed from the timezone's standard-time offset, the hemisphere from
      whether daylight saving falls in January, and the latitude from LAT_GUESS. Then the
@@ -111,10 +150,10 @@
     var g = 2 * Math.PI / 365 * (dayOfYear - 1 + (utcMin / 60 - 12) / 24);
 
     var decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
-             - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
-             - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+      - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+      - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
     var eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
-               - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+      - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
 
     var solarMin = utcMin + eqTime + 4 * lon;        // true solar time, minutes
     var hourAngle = (solarMin / 4 - 180) * Math.PI / 180;
@@ -174,9 +213,6 @@
   css.push('::selection { background: ' + SELECTION_BG + '; color: #000; }');
   css.push('::-moz-selection { background: ' + SELECTION_BG + '; color: #000; }');
 
-  // the name is the hidden toggle: no tap flash on phones
-  css.push('.hero h1 { -webkit-tap-highlight-color: transparent; }');
-
   // scroll reveal: sections fade in the first time they enter the screen
   css.push('@keyframes revealFade { from { opacity: 0; } to { opacity: 1; } }');
   css.push('.reveal { opacity: 0; }');
@@ -192,14 +228,19 @@
      STATE + FADE
      ------------------------------------------------------------------ */
   var root = document.documentElement;
-  var autoDay = estimateIsDay(new Date());   // what the sun says
-  var override = null;                       // null, or a manual choice (true = day)
-  var targetDay = autoDay;                   // what is showing (or fading to)
+  var autoDay = estimateIsDay(new Date());        // what the sun says
+  var override = readOverride(autoDay);           // null, or a persisted manual choice (true = day)
+  var targetDay = override !== null ? override : autoDay;
   var raf = 0, animTimer = 0;
 
   var api = window.siteTheme = {
-    mix: autoDay ? 1 : 0,
+    mix: targetDay ? 1 : 0,
     isDay: function () { return targetDay; },
+    toggle: function () {
+      override = !targetDay;
+      saveOverride(override, autoDay);
+      setTheme(override, true);
+    },
     blend: function (night, day) {
       var m = api.mix;
       if (typeof night === 'number') return night + (day - night) * m;
@@ -214,7 +255,21 @@
     waveLine: function () { return mixRGB(api.color('bg'), api.color('ink'), TUNING.WAVE_LINE_MIX); }
   };
 
+  function syncLogoFilter() {
+    var nightAmount = 1 - api.mix;
+    root.style.setProperty('--logo-invert', nightAmount.toFixed(3));
+    root.style.setProperty('--logo-bright', (1 - 0.12 * nightAmount).toFixed(3));
+  }
+
+  function syncToggleUI() {
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', targetDay ? 'false' : 'true');
+    btn.setAttribute('aria-label', targetDay ? 'Switch to night theme' : 'Switch to day theme');
+  }
+
   function publish() {
+    syncLogoFilter();
     window.dispatchEvent(new CustomEvent('themechange'));
   }
 
@@ -223,6 +278,7 @@
     var goal = day ? 1 : 0;
     cancelAnimationFrame(raf);
     clearTimeout(animTimer);
+    syncToggleUI();
 
     if (!animate || reduceMotion) {
       root.classList.remove('theme-anim');
@@ -249,7 +305,7 @@
   }
 
   // first paint: no fade
-  setTheme(autoDay, false);
+  setTheme(targetDay, false);
 
   /* ------------------------------------------------------------------
      LIVE CHECK: flip at the real sunrise / sunset while the page is open.
@@ -260,6 +316,7 @@
     if (nowDay === autoDay) return;
     autoDay = nowDay;
     override = null;
+    clearOverride();
     if (targetDay !== autoDay) setTheme(autoDay, true);
   }
 
@@ -269,19 +326,16 @@
   });
 
   /* ------------------------------------------------------------------
-     HIDDEN TOGGLE + SCROLL REVEAL
+     FOOTER TOGGLE ACCESSIBILITY SYNC + SCROLL REVEAL
      ------------------------------------------------------------------ */
   function wireToggle() {
-    var el = document.querySelector('.hero h1');
-    if (!el) return;   // only the front page has one
-
-    // a quick double-click would otherwise select the name
-    el.addEventListener('mousedown', function (e) { if (e.detail > 1) e.preventDefault(); });
-
-    el.addEventListener('click', function () {
-      override = !targetDay;
-      setTheme(override, true);
-    });
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    syncToggleUI();
+    // If bayer-dither.js is not present for the trout canvas, keep the button working
+    if (!document.getElementById('theme-trout-dither')) {
+      btn.addEventListener('click', function () { api.toggle(); });
+    }
   }
 
   function wireReveal() {
