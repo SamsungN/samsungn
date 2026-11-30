@@ -268,7 +268,9 @@
   </section>
 
   <footer>
-    <a class="home" href="index.html">HOME</a>
+    <a class="footer-trout" href="index.html" data-trout-home aria-label="Back to home">
+      <canvas class="footer-trout-canvas" aria-hidden="true"></canvas>
+    </a>
     <span>Sam Nguyen</span>
   </footer>
 
@@ -281,7 +283,7 @@
 </div>
 
 <script src="sin-wave.js"></script>
-<script src="bg-trout.js"></script>
+<script src="bayer-dither.js"></script>
 
 <script>
 (function () {
@@ -337,160 +339,6 @@
     else if (e.key === 'ArrowLeft') show(index - 1);
     else if (e.key === 'ArrowRight') show(index + 1);
   });
-})();
-
-/* Static Bayer-dithered CAD V3 renderer (using exact specs from bg-trout.js) */
-(function () {
-  'use strict';
-
-  var cv = document.getElementById('cad-dither');
-  if (!cv) return;
-
-  var TILE_SIZE = 5;
-  var TILE_DOT = 1;
-  var TILE_ALPHA_CUT = 23;
-  var DISPLAY_SIZE = 200;
-
-  function bayerRanks(n) {
-    var s = 1, m = [[0]], x, y, size, add = [[0, 2], [3, 1]];
-    while (s < n) s *= 2;
-    for (size = 1; size < s; size *= 2) {
-      var m2 = [];
-      for (y = 0; y < size * 2; y++) {
-        m2.push([]);
-        for (x = 0; x < size * 2; x++) {
-          m2[y].push(4 * m[y % size][x % size] + add[Math.floor(y / size)][Math.floor(x / size)]);
-        }
-      }
-      m = m2;
-    }
-    var list = [];
-    for (y = 0; y < n; y++) for (x = 0; x < n; x++) list.push({ i: y * n + x, v: m[y][x] });
-    list.sort(function (a, b) { return a.v - b.v; });
-    var out = new Array(n * n);
-    for (var r = 0; r < list.length; r++) out[list[r].i] = r;
-    return out;
-  }
-
-  var SILHOUETTE = [
-    [0.508, 0.002],
-    [0.928, 0.232],
-    [0.942, 0.258],
-    [0.942, 0.605],
-    [0.908, 0.748],
-    [0.802, 0.812],
-    [0.682, 0.735],
-    [0.688, 0.858],
-    [0.482, 0.990],
-    [0.435, 0.990],
-    [0.025, 0.752],
-    [0.025, 0.285],
-    [0.048, 0.258]
-  ];
-
-  function inSilhouette(nx, ny) {
-    var inside = false;
-    for (var i = 0, j = SILHOUETTE.length - 1; i < SILHOUETTE.length; j = i++) {
-      var xi = SILHOUETTE[i][0], yi = SILHOUETTE[i][1];
-      var xj = SILHOUETTE[j][0], yj = SILHOUETTE[j][1];
-      if (((yi > ny) !== (yj > ny)) && (nx < (xj - xi) * (ny - yi) / (yj - yi) + xi)) {
-        inside = !inside;
-      }
-    }
-    return inside;
-  }
-
-  var img = new Image();
-  img.src = 'images/cad-v3.jpg';
-
-  function render() {
-    if (!img.complete || !img.naturalWidth) return;
-
-    var T = TILE_SIZE;
-    var Dt = Math.max(1, TILE_DOT);
-    var n = Math.max(1, Math.floor(T / Dt));
-    var n2 = n * n;
-    var tileRanks = bayerRanks(n);
-
-    var w = DISPLAY_SIZE;
-    var h = Math.round(DISPLAY_SIZE * (img.naturalHeight / img.naturalWidth));
-    var wc = Math.floor(w / T);
-    var hc = Math.floor(h / T);
-
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    cv.style.width = w + 'px';
-    cv.style.height = h + 'px';
-
-    var raw = document.createElement('canvas');
-    raw.width = w;
-    raw.height = h;
-    var rctx = raw.getContext('2d', { willReadFrequently: true });
-    rctx.drawImage(img, 0, 0, w, h);
-    var rdata = rctx.getImageData(0, 0, w, h).data;
-
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        var idx = (y * w + x) * 4;
-        var r = rdata[idx], g = rdata[idx + 1], b = rdata[idx + 2];
-        var lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        var blueTint = b - r;
-
-        if (!inSilhouette(x / w, y / h) || lum > 212 || (blueTint < 6 && lum > 150)) {
-          rdata[idx + 3] = 0;
-        } else {
-          var norm = (lum - 55) / (190 - 55);
-          if (norm < 0) norm = 0;
-          if (norm > 1) norm = 1;
-          var dens = 0.22 + (1 - norm) * 0.73;
-          var val = Math.round(dens * 255);
-          rdata[idx] = val;
-          rdata[idx + 1] = val;
-          rdata[idx + 2] = val;
-          rdata[idx + 3] = 255;
-        }
-      }
-    }
-    rctx.putImageData(new ImageData(rdata, w, h), 0, 0);
-
-    var fx = document.createElement('canvas');
-    fx.width = wc;
-    fx.height = hc;
-    var fxctx = fx.getContext('2d', { willReadFrequently: true });
-    fxctx.drawImage(raw, 0, 0, wc, hc);
-    var d = fxctx.getImageData(0, 0, wc, hc).data;
-
-    var ctx = cv.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    var inkColor = getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#e5e5e5';
-    ctx.fillStyle = inkColor;
-    ctx.beginPath();
-
-    for (var cy = 0; cy < hc; cy++) {
-      for (var cx = 0; cx < wc; cx++) {
-        var p = (cy * wc + cx) * 4, a = d[p + 3];
-        if (a < TILE_ALPHA_CUT) continue;
-        var lit = (d[p] / 255) * (a / 255) * n2;
-        if (lit <= 0) continue;
-        var bx = cx * T, by = cy * T;
-        for (var ty = 0; ty < n; ty++) {
-          for (var tx = 0; tx < n; tx++) {
-            if (lit > tileRanks[ty * n + tx]) {
-              ctx.rect(bx + tx * Dt, by + ty * Dt, Dt, Dt);
-            }
-          }
-        }
-      }
-    }
-    ctx.fill();
-  }
-
-  img.onload = render;
-  if (img.complete) render();
-  window.addEventListener('themechange', render);
 })();
 </script>
 
