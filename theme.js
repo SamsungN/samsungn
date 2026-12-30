@@ -37,22 +37,22 @@
   /* ==================================================================
      PALETTE — the only place colors are chosen
      ================================================================== */
-  var PALETTE = {
+    var PALETTE = {
     night: {
       bg:       '#141414',   // page background
       ink:      '#dcd9d0',   // main text (warm off-white to reduce night glare)
-      inkSoft:  '#9a9a96',   // secondary text
-      accent:   '#66a0e0'    // MAIN COLOR, night: softened blue for comfortable night contrast
+      inkSoft:  '#9e9b93',   // secondary text (warmed slightly to pair with brown)
+      accent:   '#b38354'    // MAIN COLOR, night: muted walnut (5.5:1 on night bg)
     },
     day: {
-      bg:       '#ffffff',
+      bg:       '#fffdf7',
       ink:      '#050505',
-      inkSoft:  '#71716c',
-      accent:   '#0a4fa3'    // MAIN COLOR, day: strong marine blue (about 7:1 on the day bg)
+      inkSoft:  '#6f6960',
+      accent:   '#7a4b22'    // MAIN COLOR, day: deep walnut (7.2:1 on day bg)
     }
   };
 
-  var SELECTION_BG = '#7fb8ff';   // text-selection highlight, both themes (text on it is always black)
+  var SELECTION_BG = '#d2ae7f';   // warm sand highlight, both themes (black text: ~10.1:1)
 
   /* ------------------------------------------------------------------
      TUNING — how derived colors are computed (no colors here, just amounts)
