@@ -12,17 +12,8 @@
   var running = true;
   var frameId = null;
 
-  // ---- Theme colors, refreshed once per frame by updateTheme() ----
+  // ---- Theme color, refreshed once per frame by updateTheme() ----
   var bgLineColor = '';     // faint background wave lines
-  var nameAccent = '';      // accent wave lines inside the name
-
-  // ---- Overlay canvas: wave lines clipped to the letters of the name ----
-  var NAME_LINE_WIDTH = 1.5;
-  var nameEl = document.querySelector('.hero h1, .name');
-  var nameCanvas = document.createElement('canvas');
-  nameCanvas.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:2;';
-  document.body.appendChild(nameCanvas);
-  var nctx = nameCanvas.getContext('2d');
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -33,10 +24,6 @@
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    nameCanvas.width = w * dpr;
-    nameCanvas.height = h * dpr;
-    nameCanvas.style.width = w + 'px';
-    nameCanvas.style.height = h + 'px';
   }
 
   // ---- Background wave (10 lines, evenly spaced) ----
@@ -67,10 +54,8 @@
   }
 
   function updateTheme() {
-    var st = window.siteTheme;
-    var bg = st.waveLine();
+    var bg = window.siteTheme.waveLine();
     bgLineColor = 'rgb(' + Math.round(bg[0]) + ',' + Math.round(bg[1]) + ',' + Math.round(bg[2]) + ')';
-    nameAccent = 'rgb(' + st.accentRGB() + ')';
   }
 
   function drawWave() {
@@ -88,59 +73,10 @@
     }
   }
 
-  function drawNameLines() {
-    nctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    nctx.globalCompositeOperation = 'source-over';
-    nctx.clearRect(0, 0, w, h);
-    if (!nameEl || !nameEl.firstChild) return;
-
-    var range = document.createRange();
-    range.selectNodeContents(nameEl);
-    var r = range.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > h || r.width === 0) return;
-
-    var cs = getComputedStyle(nameEl);
-    nctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    nctx.textAlign = 'left';
-    nctx.textBaseline = 'alphabetic';
-    var text = nameEl.textContent.trim();
-    var m = nctx.measureText(text);
-    var baseY = r.top + (m.fontBoundingBoxAscent || r.height * 0.8);
-
-    var x0 = Math.max(0, Math.floor(r.left) - 10);
-    var x1 = Math.min(w, Math.ceil(r.right) + 10);
-    var cy = (r.top + r.bottom) / 2;
-    var STEP = 2;
-
-    nctx.lineCap = 'round';
-    nctx.lineJoin = 'round';
-    nctx.strokeStyle = nameAccent;
-    nctx.lineWidth = NAME_LINE_WIDTH;
-
-    for (var i = 0; i < lines.length; i++) {
-      var l = lines[i];
-      if (Math.abs(waveY(l, (x0 + x1) / 2) - cy) > r.height / 2 + 160) continue;
-
-      nctx.beginPath();
-      for (var x = x0; x <= x1; x += STEP) {
-        var y = waveY(l, x);
-        if (x === x0) nctx.moveTo(x, y); else nctx.lineTo(x, y);
-      }
-      nctx.stroke();
-    }
-
-    // keep only what's inside the letters
-    nctx.globalCompositeOperation = 'destination-in';
-    nctx.fillStyle = '#000';   // mask only: this color is never visible
-    nctx.fillText(text, r.left, baseY);
-    nctx.globalCompositeOperation = 'source-over';
-  }
-
   function draw() {
     updateTheme();
     ctx.clearRect(0, 0, w, h);
     drawWave();
-    drawNameLines();
   }
 
   function loop() {
@@ -155,7 +91,6 @@
     if (reduceMotion) draw();
   });
   if (reduceMotion) {
-    window.addEventListener('scroll', draw, { passive: true });
     // no animation loop in this mode, so redraw on every step of the day/night fade
     window.addEventListener('themechange', draw);
   }
@@ -164,10 +99,6 @@
     running = document.visibilityState === 'visible' && !reduceMotion;
     if (running && frameId === null) frameId = requestAnimationFrame(loop);
   });
-
-  function relayoutAll() { if (reduceMotion) draw(); }
-  window.addEventListener('load', relayoutAll);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutAll);
 
   resize();
   if (reduceMotion) {
