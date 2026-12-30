@@ -1,5 +1,8 @@
 /* style.css — shared typography, layout, header, footer, and lightbox styles.
-   Colors come from theme.js as CSS variables (--bg, --ink, --ink-soft, --accent, etc.). */
+   Colors come from theme.js as CSS variables (--bg, --ink, --ink-soft, --accent, etc.).
+   Fonts: Instrument Serif (top name), Inconsolata (body, +200 weight), Azeret Mono (headings, nav + mono UI). */
+
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap');
 
 @font-face {
   font-family: 'Azeret Mono';
@@ -35,6 +38,9 @@
 
 :root {
   --content-max: 620px;
+  --font-name: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inconsolata', 'Courier New', monospace;
+  --font-mono: 'Azeret Mono', 'Courier New', monospace;
 }
 
 * {
@@ -55,10 +61,37 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Bitter', Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
-  line-height: 1.72;
+  font-weight: 600;
+  line-height: 1.62;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
+}
+
+.hero h1 {
+  font-family: var(--font-name);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.group-title {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+.about {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-style: normal;
+}
+
+.top-link {
+  font-family: var(--font-mono);
+}
+
+button {
+  font-family: inherit;
 }
 
 a {
@@ -76,8 +109,9 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Azeret Mono', 'Courier New', monospace;
-  font-size: 16.5px;
+  font-family: var(--font-mono);
+  font-size: 15.5px;
+  font-weight: 400;
   line-height: 1.65;
   color: var(--ink);
   text-decoration: none;
@@ -141,10 +175,11 @@ section {
 }
 
 .name {
-  font-family: 'Azeret Mono', 'Courier New', monospace;
+  font-family: var(--font-name);
   font-size: clamp(22px, 5vw, 30px);
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1;
   color: var(--ink);
   margin-left: 0;
@@ -153,9 +188,9 @@ section {
 }
 
 .home {
-  font-family: 'Bitter', Arial, sans-serif;
-  font-size: 16px;
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 6px;
@@ -168,8 +203,9 @@ section {
 /* Centered subpage title (About, Resume) */
 
 .page-title {
-  font-family: 'Azeret Mono', 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: clamp(2rem, 8vw, 2.6rem);
+  letter-spacing: 0.01em;
   line-height: 1.15;
   font-weight: 600;
   margin: 0 0 36px 0;
@@ -205,7 +241,7 @@ section {
   max-height: 88vh;
   width: auto;
   height: auto;
-  border-radius: 10px;
+  border-radius: 0;
   display: block;
 }
 
@@ -214,8 +250,9 @@ section {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #fff;
-  font-family: 'Azeret Mono', 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
+  font-weight: 400;
   border-radius: 999px;
   cursor: pointer;
   transition: border-color 0.25s ease, color 0.25s ease;
@@ -246,7 +283,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--ink-soft);
   padding-top: 24px;
   border-top: 1px solid var(--line);
@@ -268,7 +305,7 @@ footer {
 .footer-trout:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .footer-trout-canvas {
@@ -296,12 +333,12 @@ footer {
   }
 
   .home {
-    font-size: 15px;
+    font-size: 16.5px;
   }
 
   .mono-link,
   .contact-links a {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 
   .ext-arrow {
@@ -313,7 +350,7 @@ footer {
   .lb-next { right: 8px; }
 
   footer {
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   .footer-trout-canvas {
