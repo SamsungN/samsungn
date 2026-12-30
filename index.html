@@ -7,9 +7,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sam Nguyen • Mechanical Engineering Portfolio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <style>
@@ -17,8 +14,9 @@
       --content-top: 57px;   /* .content's top padding; the hero's mobile height calc uses it too */
     }
 
-    h1, .label {
-      font-family: 'Azeret Mono', 'Courier New', monospace;
+    .label {
+      font-family: var(--font-mono);
+      font-weight: 400;
     }
 
     .content {
@@ -41,9 +39,9 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.4rem, 9.5vw, 3.3rem);
-      line-height: 1.15;
-      font-weight: 600;
+      font-size: clamp(3.36rem, 13.3vw, 4.62rem);
+      line-height: 1.05;
+      font-weight: 400;
       margin: 0 0 18px 0;
     }
 
@@ -57,8 +55,11 @@
 
     .hero .subhead {
       text-align: justify;
-      font-family: 'Bitter', Arial, sans-serif;
-      font-size: 20px;
+      text-justify: inter-word;
+      hyphens: none;
+      font-size: 22px;
+      line-height: 1.55;
+      letter-spacing: 0;
       color: var(--ink);
       margin: 0;
     }
@@ -66,7 +67,7 @@
     .hero .about-line {
       margin: 24px 0 0 0;
       text-align: center;
-      font-size: 20px;       /* matches .subhead */
+      font-size: 15px;
     }
 
     /* Trout box: link row at the top, the fish swims in the space below it (trout.js adds the canvas) */
@@ -95,23 +96,27 @@
       z-index: 1;
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
       padding: 37px 16px 0 16px;   /* clear of the box's glow wall (10px in from the edge) */
       margin: 0;
     }
 
     .top-link {
-      font-family: 'Azeret Mono', 'Courier New', monospace;
-      font-size: clamp(11px, 4.8vw, 25px);   /* four links fit on a 320-360px phone */
+      font-family: var(--font-mono);
+      font-size: clamp(11px, 3.6vw, 18px);   /* matches prior box footprint with border + padding */
       line-height: 1;
       font-weight: 600;
       text-decoration: none;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       white-space: nowrap;
-      padding: 6px 0;
+      padding: clamp(6px, 1.5vw, 8px) clamp(6px, 2vw, 12px);
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: transparent;
       color: var(--ink);
+      transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
     }
 
     .about {
@@ -119,7 +124,7 @@
       color: var(--ink-soft);
       text-decoration: underline;
       text-decoration-thickness: 1px;
-      font-style: italic;
+      font-style: normal;
       text-underline-offset: 3px;
     }
 
@@ -127,7 +132,16 @@
       color: var(--accent);
     }
 
-    .top-link:hover { color: var(--accent); }
+    .top-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--hover-tint);
+    }
+
+    .top-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     /* Angling expandable photo tray + chevron toggle */
     .hero-extra {
@@ -151,7 +165,7 @@
     .angling-toggle:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
-      border-radius: 6px;
+      border-radius: 0;
     }
 
     .angling-toggle .chevron {
@@ -160,11 +174,9 @@
 
     /* Top-level section headers ("Experience", "Projects", "Skills", "Education", "Angling", "Art", "Contacts") */
     .group-title {
-      font-family: 'Azeret Mono', 'Courier New', monospace;
       font-size: 29px;
       line-height: 1.65;
       font-weight: 700;
-      letter-spacing: 0.01em;
       color: var(--ink);
       margin: 0 0 6px 0;
     }
@@ -182,12 +194,12 @@
       margin-bottom: 24px;
     }
 
-    /* LARGE dividers: the accent-to-ink gradient (--flame), overhanging 16px each side. */
+    /* LARGE dividers: simple grey line matching header/footer (--line), overhanging 16px each side. */
     .group-title::before {
       content: '';
       display: block;
       height: 2px;
-      background: var(--flame) left bottom / 100% 1px no-repeat;
+      border-bottom: 1px solid var(--line);
       margin: 0 -16px 24px -16px;
     }
 
@@ -203,30 +215,15 @@
     }
 
     .toggle-section h2 {
-      font-family: 'Bitter', Arial, sans-serif;
-      font-size: 18px;
-      line-height: 1.3;
-      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.28;
+      font-weight: 800;
       letter-spacing: 0.01em;
       color: var(--ink);
       margin: 0 0 3px 0;
       padding: 0;
       position: relative;
       transition: color 0.35s ease;
-    }
-
-    /* Sharp-corner hover tint: wipes out left-to-right and fades on the right */
-    .toggle-section::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0;
-      background: linear-gradient(to right, var(--hover-tint) 80%, transparent);
-      transition: width 0.35s ease;
-      pointer-events: none;
-      z-index: -1;
     }
 
     /* SMALL-section pop-out line: spans full width from left rail across logo and title */
@@ -243,10 +240,6 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .toggle-section:hover::before {
-        width: 100%;
-      }
-
       .toggle-section:hover h2 {
         color: var(--accent);
       }
@@ -318,19 +311,18 @@
       cursor: pointer;
       text-align: left;
       color: var(--ink);
-      font-family: 'Bitter', Arial, sans-serif;
       line-height: 1.35;
     }
 
-    /* Full-bleed rounded square logo matched to the compact text block height */
+    /* Transparent sharp-cornered logo matched to the compact text block height */
     .entry-logo {
       flex: 0 0 auto;
       width: var(--logo-size, 66px);
       height: var(--logo-size, 66px);
-      border-radius: 10px;
-      object-fit: cover;
+      border-radius: 0;
+      object-fit: contain;
       display: block;
-      background: var(--surface);
+      background: transparent;
     }
 
     canvas.entry-logo {
@@ -340,6 +332,7 @@
       pointer-events: none;
     }
 
+    img.entry-logo,
     .entry-logo.invert-night {
       filter: invert(var(--logo-invert, 0)) brightness(var(--logo-bright, 1));
     }
@@ -357,12 +350,11 @@
       gap: 4px 16px;
     }
 
-    /* Company name: matches the hidden paragraph font/weight (17px regular Bitter) */
+    /* Company name: matches the hidden paragraph size (19px semibold) */
     .entry-top h3 {
-      font-family: 'Bitter', Arial, sans-serif;
-      font-size: 17px;
+      font-size: 19px;
       line-height: 1.35;
-      font-weight: 400;
+      font-weight: 600;
       margin: 0;
       color: var(--ink-soft);
       transition: color 0.3s ease;
@@ -370,8 +362,8 @@
 
     /* Project subtitle label: matches .page-meta on project pages (14.5px desktop, 13px mobile) */
     :where(#projects) ~ .toggle-section .entry-top h3 {
-      font-size: 14.5px;
-      font-weight: 400;
+      font-size: 16.5px;
+      font-weight: 600;
     }
 
     .section-centered .entry-top h3 {
@@ -393,8 +385,7 @@
     }
 
     .entry-sub {
-      font-family: 'Bitter', Arial, sans-serif;
-      font-size: 14.5px;
+      font-size: 16.5px;
       line-height: 1.35;
       color: var(--ink-soft);
       margin-top: 3px;
@@ -449,7 +440,7 @@
     .section-link:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 4px;
-      border-radius: 6px;
+      border-radius: 0;
     }
 
     .go-arrow {
@@ -480,8 +471,8 @@
     .entry-detail p {
       margin: 0 0 14px 0;
       color: var(--ink);
-      font-size: 17px;
-      line-height: 1.7;
+      font-size: 19px;
+      line-height: 1.65;
     }
 
     .entry-detail p:first-child { margin-top: 2px; }
@@ -491,15 +482,14 @@
     #education p {
       margin: 0;
       color: var(--ink-soft);
-      font-size: 15.5px;
+      font-size: 17.5px;
       line-height: 1.55;
     }
 
     #education .edu-title {
       color: var(--ink);
-      font-family: 'Bitter', Arial, sans-serif;
-      font-weight: 700;
-      font-size: 17.5px;
+      font-weight: 900;
+      font-size: 19.5px;
     }
 
     /* Skills */
@@ -510,11 +500,12 @@
     }
 
     .skill-pill {
-      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-family: var(--font-mono);
       font-size: 14.5px;
+      font-weight: 400;
       line-height: 1.65;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 0;
       padding: 6px 14px;
       color: var(--ink-soft);
     }
@@ -534,7 +525,7 @@
       margin: 0;
       padding: 0;
       border: none;
-      border-radius: 6px;
+      border-radius: 0;
       overflow: hidden;
       background: none;
       cursor: pointer;
@@ -552,7 +543,7 @@
     #art p,
     #contact p {
       color: var(--ink-soft);
-      font-size: 20px;
+      font-size: 19px;
     }
 
     #angling p,
@@ -577,7 +568,7 @@
       padding: 0;
       margin: 0;
       border: none;
-      border-radius: 10px;
+      border-radius: 0;
       overflow: hidden;
       background: #0e0e0e;
       cursor: pointer;
@@ -661,7 +652,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Azeret Mono', 'Courier New', monospace;
+      font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
     }
@@ -674,9 +665,8 @@
     }
 
     .video-title {
-      font-family: 'Bitter', Arial, sans-serif;
-      font-size: 15.5px;
-      font-weight: 600;
+      font-size: 17.5px;
+      font-weight: 800;
       line-height: 1.3;
       color: #f5f4f0;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -689,7 +679,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      border-radius: 10px;
+      border-radius: 0;
       overflow: hidden;
       background: #000;
     }
@@ -715,7 +705,6 @@
     }
 
     @media (min-width: 700px) {
-      body { font-size: 20px; }
       .content { padding-bottom: 110px; }
       .placeholder-grid { grid-template-columns: repeat(3, 1fr); }
     }
@@ -725,8 +714,7 @@
       .content { padding: var(--content-top) 24px 90px 24px; }
       .hero h1 { margin-bottom: 14px; }
       .hero-divider { margin-bottom: 18px; }
-      .hero .subhead { font-size: 15px; }
-      .hero .about-line { font-size: 15px; margin-top: 24px; }
+      .hero .about-line { font-size: 13px; margin-top: 24px; }
       .trout-stage { margin-top: 0px; }
       .group-title { font-size: 25px; }
 
@@ -738,28 +726,28 @@
       }
 
       .entry-logo {
-        --logo-size: 56px;
-        border-radius: 8px;
+        --logo-size: 50px;
+        border-radius: 0;
       }
 
       .toggle-section h2 {
-        font-size: 14.5px;
+        font-size: 16.5px;
         line-height: 1.25;
         margin-bottom: 2px;
       }
 
       .entry-top h3 {
-        font-size: 15.5px;
+        font-size: 17px;
         line-height: 1.35;
       }
 
       :where(#projects) ~ .toggle-section .entry-top h3 {
-        font-size: 13px;
+        font-size: 14.5px;
         line-height: 1.3;
       }
 
       .entry-sub {
-        font-size: 12.5px;
+        font-size: 14px;
         line-height: 1.3;
         margin-top: 2px;
       }
@@ -770,15 +758,15 @@
         height: 20px;
       }
 
-      .entry-detail p { font-size: 15.5px; }
-      #education p { font-size: 14px; }
-      #education .edu-title { font-size: 15.5px; }
+      .entry-detail p { font-size: 17px; }
+      #education p { font-size: 15.5px; }
+      #education .edu-title { font-size: 17px; }
       .skill-pill { font-size: 13px; }
 
       #angling p,
       #art p,
       #contact p {
-        font-size: 15px;
+        font-size: 17px;
       }
 
       .video-play {
@@ -805,8 +793,20 @@
       }
 
       .video-title {
-        font-size: 14px;
+        font-size: 15.5px;
       }
+    }
+
+    @media (max-width: 620px) {
+      .hero .subhead { font-size: calc((100vw - 48px) / 31.25); } /* 4-line square: 62/62/59/57 */
+    }
+
+    @media (max-width: 510px) {
+      .hero .subhead { font-size: calc((100vw - 48px) / 25.3); }  /* 5-line square: 50/42/49/50/48 */
+    }
+
+    @media (max-width: 420px) {
+      .hero .subhead { font-size: calc((100vw - 48px) / 21.25); } /* 6-line square: 39/40/41/41/41/36 */
     }
   </style>
 </head>
@@ -823,8 +823,8 @@
     <div class="hero-divider" aria-hidden="true"></div>
 
     <div class="hero-lines">
-      <p class="subhead">I'm a Mechanical Engineering student at Iowa State University. Summer 2026, I worked as an Engineering Intern at Thingz in Galena, Illinois. I also contribute to Iowa State’s Formula SAE team as a member of the suspension subsystem.</p>
-      <p class="about-line"><a href="about.html" class="about">More About Me</a></p>
+      <p class="subhead">Mechanical Engineering student at Iowa State. Summer 26', I was an Engineering Intern at Thingz in Galena, Illinois. I also contribute to Iowa State’s FSAE team as a member working on vehicle suspension.</p>
+      <p class="about-line"><a href="about.html" class="about">more about me</a></p>
     </div>
 
     <div class="trout-stage" id="troutStage">
@@ -864,7 +864,7 @@
   <section id="thingz" class="toggle-section">
     <div class="entry">
       <button class="entry-toggle" type="button" aria-expanded="false">
-        <img class="entry-logo" src="images/logo-thingz.png" alt="Thingz logo">
+        <img class="entry-logo invert-night" src="images/logo-thingz.png" alt="Thingz logo">
         <div class="entry-main">
           <h2>Mechanical Engineering Intern</h2>
           <div class="entry-top">
@@ -888,7 +888,7 @@
   <section id="fsae" class="toggle-section">
     <div class="entry">
       <button class="entry-toggle" type="button" aria-expanded="false">
-        <img class="entry-logo" src="images/logo-fsae.png" alt="Cyclone Racing Formula SAE EV logo">
+        <img class="entry-logo invert-night" src="images/logo-fsae.png" alt="Cyclone Racing Formula SAE EV logo">
         <div class="entry-main">
           <h2>Suspension Subsystem Member</h2>
           <div class="entry-top">
@@ -912,7 +912,7 @@
   <section id="solidworks-club" class="toggle-section">
     <div class="entry">
       <button class="entry-toggle" type="button" aria-expanded="false">
-        <img class="entry-logo" src="images/logo-solidworks.png" alt="ISU SolidWorks Club logo">
+        <img class="entry-logo invert-night" src="images/logo-solidworks.png" alt="ISU SolidWorks Club logo">
         <div class="entry-main">
           <h2>Sophomore Representative</h2>
           <div class="entry-top">
