@@ -15,7 +15,7 @@
   <style>
     .about-body p {
       margin: 0 0 36px;
-      font-size: 17.5px;
+      font-size: 18.25px;
       line-height: 1.72;
     }
 
@@ -23,21 +23,86 @@
       margin-bottom: 0;
     }
 
-    .portrait {
-      max-width: 500px;
-      display: block;
+    .about-collage {
+      position: relative;
       width: 100%;
-      aspect-ratio: 5 / 3;
+      aspect-ratio: 100 / 108;
+      margin: 48px 0 0;
+    }
+
+    .collage-item {
+      position: absolute;
+      display: block;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      overflow: hidden;
+      background: var(--hover-tint);
+    }
+
+    .collage-item img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 10px;
-      margin: 40px auto 0;
+      border-radius: 0;
+      display: block;
+    }
+
+    /* 3:4 portrait — top-left anchor */
+    .slot-p1 {
+      left: 0%;
+      top: 0%;
+      width: 39%;
+      aspect-ratio: 3 / 4;
+      z-index: 2;
+    }
+
+    /* 1:1 square — upper-right foreground pop */
+    .slot-s1 {
+      left: 56%;
+      top: 2%;
+      width: 36%;
+      aspect-ratio: 1 / 1;
+      z-index: 4;
+    }
+
+    /* 4:3 landscape — center bridge */
+    .slot-l1 {
+      left: 30%;
+      top: 27.78%;
+      width: 49%;
+      aspect-ratio: 4 / 3;
+      z-index: 3;
+    }
+
+    /* 1:1 square — lower-left foreground pop */
+    .slot-s2 {
+      left: 9%;
+      top: 55.56%;
+      width: 40%;
+      aspect-ratio: 1 / 1;
+      z-index: 4;
+    }
+
+    /* 3:4 portrait — bottom-right anchor */
+    .slot-p2 {
+      left: 61%;
+      top: 51.85%;
+      width: 39%;
+      aspect-ratio: 3 / 4;
+      z-index: 2;
     }
 
     @media (max-width: 600px) {
       .about-body p {
         margin-bottom: 30px;
-        font-size: 15.5px;
+        font-size: 17px;
         line-height: 1.7;
+      }
+
+      .about-collage {
+        margin-top: 36px;
       }
     }
   </style>
@@ -57,15 +122,35 @@
   <section class="about-body">
     <p>
       Samsung Nguyen is my legal name.<br>
-      Yes, really.<br>
-      I go by Sam or Samsung, so pick whichever feels natural to you!
+      Seriously, it's on my birth certificate.<br>
+      I go by Sam or Samsung, so no preference there.
     </p>
 
-    <p>I'm a sophomore mechanical engineering student who thrives in conditions where I can rapidly develop my capabilities. At Thingz, I mastered new software and built digital twins of electrical substations across the nation. In Formula, I contribute to the suspension subsystem of an electric race car, taking ownership of a variety of design and manufacturing projects. Additionally, I'm the Sophomore Representative for ISU's SolidWorks Club and an Autodesk Design Ambassador, both roles where I mentor and instruct other engineering students.</p>
+    <p>Currently an Iowa State Mechanical Engineering student, and on Co-Op at Collins Aerospace. Before that, at Thingz, I designed digital twins of electrical substations, and gained hands-on experience building a Formula SAE race car. I'm also the Sophomore Rep for ISU's SolidWorks Club and an Autodesk Design Ambassador, both roles where I mentor fellow engineering students.</p>
 
-    <p>I do my best thinking when I'm slightly out of my depth. Whether it's designing a critical suspension component or teaching myself how to fish, the learning curve is the part I look forward to.</p>
+    <p>To put it simply, I like to understand things. I could lose myself for hours learning new concepts, ideas, and hobbies.</p>
 
-    <img class="portrait" src="images/about.jpg" alt="Samsung Nguyen">
+    <div class="about-collage" aria-label="About photo collage">
+      <div class="collage-item slot-p1">
+        <img src="images/about-p1.jpg" alt="Photo 1">
+      </div>
+
+      <div class="collage-item slot-s1">
+        <img src="images/about-s1.jpg" alt="Photo 2">
+      </div>
+
+      <div class="collage-item slot-l1">
+        <img src="images/about-l1.jpg" alt="Samsung Nguyen">
+      </div>
+
+      <div class="collage-item slot-s2">
+        <img src="images/about-s2.jpg" alt="Photo 4">
+      </div>
+
+      <div class="collage-item slot-p2">
+        <img src="images/about-p2.jpg" alt="Photo 5">
+      </div>
+    </div>
   </section>
 
   <footer>
