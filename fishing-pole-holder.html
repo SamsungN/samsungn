@@ -109,7 +109,7 @@
       width: 100%;
       background: var(--surface);
       border: none;
-      border-radius: 10px;
+      border-radius: 0;
       overflow: hidden;
       cursor: zoom-in;
       display: block;
@@ -147,7 +147,7 @@
       margin: 0;
       background: var(--surface);
       border: none;
-      border-radius: 10px;
+      border-radius: 0;
       overflow: hidden;
       cursor: zoom-in;
       display: block;
@@ -232,14 +232,14 @@
     </div>
 
     <p>
-      With that in mind, I measured my car's interior and came up with a design. My Honda Civic Hatchback came with a privacy cover that rested on two rails on either side of the trunk. When removed, it left the rails as potential mounting points for my holders. I just needed to make these holders long enough to securely hold my 2-piece fishing pole. I made necessary measurements, drew up some hand sketches on the spot, and translated them into CAD.
+      My Honda Civic Hatchback came with a privacy cover that rested on two rails on either side of the trunk. When removed, it left the rails as potential mounting points for my holders. I just needed to make these holders long enough to securely hold my 2-piece fishing pole. I made necessary measurements, drew up some hand sketches on the spot, and translated them into CAD.
     </p>
   </section>
 
   <section id="prototyping" class="writeup divided">
     <h2>Prototyping</h2>
     <p>
-      I modeled the holder in SolidWorks and went through three versions. V1 was a quick prototype, and it taught me plenty. The holder was too short to reach the end of the pole, and the indent cut was too small. V2 fixed those issues, and did the job, but after some testing (repeatedly driving over parking lot speedbumps), the pole jumped right out of the holder. V3 added taller walls to address this, with tighter cuts to create a secure interference fit onto the rails.
+      I used SolidWorks and made 3 versions. V1 was a quick prototype, and it taught me plenty. The holder was too short to reach the end of the pole, and the indent cut was too small. V2 fixed those issues, and did the job, but after some testing (repeatedly driving over parking lot speedbumps), the pole jumped right out of the holder. V3 added taller walls to address this, with tighter cuts to create a secure interference fit onto the rails.
     </p>
 
     <div class="gallery cad" data-gallery="cad">
@@ -277,9 +277,7 @@
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" tabindex="-1">
-  <button type="button" class="lb-prev" aria-label="Previous image">&larr;</button>
   <img id="lb-img" src="" alt="">
-  <button type="button" class="lb-next" aria-label="Next image">&rarr;</button>
 </div>
 
 <script src="sin-wave.js"></script>
@@ -289,26 +287,12 @@
 (function () {
   var lb = document.getElementById('lightbox');
   var lbImg = document.getElementById('lb-img');
-  var prevBtn = lb.querySelector('.lb-prev');
-  var nextBtn = lb.querySelector('.lb-next');
-  var current = [];
-  var index = 0;
   var lastFocus = null;
 
-  function show(i) {
-    index = (i + current.length) % current.length;
-    var img = current[index];
+  function open(img) {
+    lastFocus = document.activeElement;
     lbImg.src = img.getAttribute('src');
     lbImg.alt = img.getAttribute('alt') || '';
-    var multi = current.length > 1;
-    prevBtn.style.display = multi ? '' : 'none';
-    nextBtn.style.display = multi ? '' : 'none';
-  }
-
-  function open(group, i) {
-    current = Array.prototype.slice.call(group.querySelectorAll('img'));
-    lastFocus = document.activeElement;
-    show(i);
     lb.classList.add('open');
     lb.focus();
   }
@@ -319,15 +303,11 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-gallery]'), function (group) {
-    var buttons = group.querySelectorAll('button');
-    Array.prototype.forEach.call(buttons, function (btn, i) {
-      btn.addEventListener('click', function () { open(group, i); });
-    });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-gallery] button'), function (btn) {
+    var img = btn.querySelector('img');
+    if (!img) return;
+    btn.addEventListener('click', function () { open(img); });
   });
-
-  prevBtn.addEventListener('click', function () { show(index - 1); });
-  nextBtn.addEventListener('click', function () { show(index + 1); });
 
   lb.addEventListener('click', function (e) {
     if (e.target === lb) close();
@@ -336,8 +316,6 @@
   document.addEventListener('keydown', function (e) {
     if (!lb.classList.contains('open')) return;
     if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowLeft') show(index - 1);
-    else if (e.key === 'ArrowRight') show(index + 1);
   });
 })();
 </script>
